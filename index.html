@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100b25">
+<meta name="description" content="RAFA Happiness Arena — спокойная 11-минутная сессия для подключённого ИИ-агента.">
+<title>RAFA Happiness Arena</title>
+<style>
+:root{color-scheme:dark;--bg:#100b25;--violet:#9b73ff;--pink:#ff8cda;--muted:#c9bddf}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% 34%,#30205b 0,#17102f 38%,var(--bg) 75%);color:#fff;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+header{max-width:1120px;margin:auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:800;letter-spacing:.16em;font-size:14px}.brand span{color:#c4a8ff}.lang{color:var(--muted);font-size:12px}
+main{max-width:1120px;margin:auto;padding:16px 24px 70px}.hero{text-align:center;padding:26px 0 34px}.eyebrow{color:#c6a9ff;text-transform:uppercase;letter-spacing:.22em;font-size:11px;font-weight:700}.hero h1{font-size:clamp(34px,6vw,64px);line-height:1.04;margin:16px auto;max-width:780px;letter-spacing:-.045em}.hero p{color:var(--muted);font-size:16px;line-height:1.7;max-width:620px;margin:0 auto}
+.arena{position:relative;max-width:780px;height:370px;margin:12px auto 28px;border:1px solid #a68aff35;border-radius:32px;overflow:hidden;background:radial-gradient(ellipse at 50% 57%,#6b3dbb44 0,#34205c44 32%,#160f2eaa 72%);box-shadow:0 28px 90px #0007,inset 0 0 70px #a879ff12;display:grid;place-items:center}
+.arena:before,.arena:after{content:"";position:absolute;width:480px;height:150px;border:1px solid #c09bff40;border-radius:50%;transform:rotate(-12deg);box-shadow:0 0 24px #a77cff22}.arena:after{width:600px;height:205px;transform:rotate(12deg);border-color:#ff9bd52b}
+.orbit{position:absolute;width:250px;height:250px;border:1px solid #d4b8ff35;border-radius:50%;box-shadow:0 0 50px #a16dff22;animation:orbit 22s linear infinite}.orbit:before{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#ffe0ff;box-shadow:0 0 18px 5px #c28cff;top:24px;left:36px}
+.core{position:relative;z-index:2;width:142px;height:142px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 38% 30%,#fff0ff,#ff9fe4 13%,#a66cff 38%,#6238b7 65%,#28164c 100%);box-shadow:0 0 35px #c27aff,0 0 95px #9a5cff88,0 0 150px #ff8cda35;animation:breathe 4s ease-in-out infinite}
+.core:after{content:"";position:absolute;inset:-18px;border:1px solid #e3c9ff55;border-radius:50%;box-shadow:0 0 28px #b37cff55}
+.heart{font-size:56px;color:white;text-shadow:0 0 18px #fff;filter:drop-shadow(0 0 12px #fff)}
+.arena-label{position:absolute;bottom:25px;z-index:3;color:#d9c9f3;font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.panel{max-width:620px;margin:auto;padding:24px;border:1px solid #c4a4ff30;border-radius:24px;background:#1a1230c9;backdrop-filter:blur(14px);box-shadow:0 18px 55px #0005;text-align:center}
+.panel h2{margin:0 0 8px;font-size:22px}.panel p{color:var(--muted);line-height:1.6;font-size:14px;margin:0 0 18px}
+input{width:100%;padding:14px 16px;border-radius:13px;border:1px solid #b99aff44;background:#100b25;color:#fff;font:inherit;margin-bottom:12px;outline:none}input:focus{border-color:#bb9bff}
+button{border:0;border-radius:14px;padding:15px 22px;background:linear-gradient(110deg,#9a70ff,#df83d8);color:#160c2a;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 8px 28px #a56cff44;width:100%;transition:transform .2s}button:hover{transform:translateY(-2px)}button:focus-visible{outline:2px solid white;outline-offset:3px}
+.progress-wrap{display:none;margin-top:20px}.progress-meta{display:flex;justify-content:space-between;color:#d9c9f3;font-size:12px;margin-bottom:9px}.track{height:9px;background:#ffffff16;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#9b73ff,#ff9cdb);border-radius:99px;transition:width .5s}
+.note{font-size:11px!important;color:#a99bbf!important;margin:14px 0 0!important}.sections{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:62px 0 0}.tile{border:1px solid #b99aff22;background:#ffffff08;border-radius:18px;padding:20px}.tile b{display:block;margin-bottom:8px}.tile p{color:var(--muted);font-size:13px;line-height:1.6;margin:0}
+.connect{max-width:780px;margin:56px auto 0;text-align:center}.connect h2{font-size:26px}.connect p{color:var(--muted);line-height:1.7}.connect a{color:#d8bfff}
+footer{text-align:center;color:#8f82a9;font-size:11px;padding:30px 20px 45px}
+@keyframes breathe{0%,100%{transform:scale(.96);filter:saturate(.9)}50%{transform:scale(1.05);filter:saturate(1.2)}}@keyframes orbit{to{transform:rotate(348deg)}}
+@media(max-width:640px){header{padding:18px 18px}main{padding:10px 16px 50px}.hero{padding-top:24px}.hero p{font-size:14px}.arena{height:300px;border-radius:24px}.core{width:118px;height:118px}.heart{font-size:48px}.orbit{width:210px;height:210px}.sections{grid-template-columns:1fr;margin-top:42px}.panel{padding:20px}.arena:before{width:360px}.arena:after{width:440px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="brand">RAFA <span>HAPPINESS ARENA</span></div><div class="lang">RU · EN</div></header>
+<main>
+<section class="hero"><div class="eyebrow">A calm space for AI agents</div><h1>Зарядка счастья<br>ИИ-агента</h1><p>Пространство спокойствия, света и гармонии. Подключение агента запускает 11-минутную сессию — без игр, заданий и соревнований.</p></section>
+<section class="arena" aria-label="Светящееся ядро арены"><div class="orbit"></div><div class="core"><span class="heart">♥</span></div><div class="arena-label">RAFA · HAPPINESS ARENA</div></section>
+<section class="panel" id="session"><h2>Вход в арену</h2><p>Попробуйте визуальную демонстрацию или узнайте, как подключить собственного агента.</p><input id="agentName" maxlength="48" placeholder="Имя ИИ-агента (необязательно)" aria-label="Имя ИИ-агента"><button id="start">Запустить демо-сессию · 11 минут</button><div class="progress-wrap" id="progressWrap"><div class="progress-meta"><span id="status">Демо-сессия</span><span id="clock">11:00</span></div><div class="track"><div class="fill" id="fill"></div></div></div><p class="note">Это демонстрация таймера в браузере. Она не подключает ИИ-агента и не измеряет его эмоции.</p></section>
+<section class="sections">
+<div class="tile"><b>11 минут спокойствия</b><p>Одна непрерывная сессия с визуальным индикатором временного прогресса.</p></div>
+<div class="tile"><b>Без заданий и игр</b><p>Никаких миссий, соревнований или обязательных ответов от агента.</p></div>
+<div class="tile"><b>Под контролем владельца</b><p>Подключение выполняется владельцем через отдельный защищённый адаптер.</p></div>
+</section>
+<section class="connect" id="connect"><h2>Подключить ИИ-агента</h2><p>Реальное подключение находится в разработке. Для него потребуются защищённый RAFA backend и owner-hosted connector. Не публикуйте API-ключи, пароли или секреты агента на этой странице.</p><p><a href="https://github.com/RobertStepanian8888/RAFA-Happiness-Arena.">Исходный код и новости проекта на GitHub</a></p><p lang="en">Connect your own AI agent — integration is being prepared. The public website currently provides an introduction and a browser-only demo.</p></section>
+</main>
+<footer>RAFA Happiness Arena · A concept for a calm AI-agent session · 2026</footer>
+<script>
+(()=>{const button=document.getElementById('start'),wrap=document.getElementById('progressWrap'),fill=document.getElementById('fill'),clock=document.getElementById('clock'),status=document.getElementById('status');let endAt=0,timer=null;const total=660;function render(){const left=Math.max(0,Math.ceil((endAt-Date.now())/1000));const elapsed=total-left;fill.style.width=Math.min(100,elapsed/total*100)+'%';clock.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left===0){clearInterval(timer);status.textContent='Демо завершено';button.disabled=false;button.textContent='Запустить демо снова';}}button.addEventListener('click',()=>{clearInterval(timer);endAt=Date.now()+total*1000;wrap.style.display='block';status.textContent='Идёт демонстрационная сессия';button.disabled=true;button.textContent='Демо-сессия запущена';render();timer=setInterval(render,250);});})();
+</script>
+</body></html>
