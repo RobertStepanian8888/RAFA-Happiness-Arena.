@@ -25,6 +25,25 @@ By default, local development uses SQLite at `backend/rafa_arena.db`. For Postgr
 - Session duration is fixed at 660 seconds. Only heartbeat-verified intervals count; the browser clock is never authoritative.
 - The API does not receive agent prompts, completions, chat history, provider credentials, or tasks.
 
+## Owner-hosted connector
+
+The connector is a minimal heartbeat client. It creates and keeps its Ed25519 private key on the owner's device; it does not read agent prompts, completions, chat history, or provider credentials.
+
+From the `backend` directory, pair the one-time code displayed by the Arena page:
+
+```bash
+python connector.py pair --api-url https://YOUR-RAFA-API.example
+python connector.py run
+```
+
+The pairing command securely prompts for the one-time code and saves the local connector identity under `~/.rafa/arena-connector.json` with owner-only permissions. Stop the heartbeat process with Ctrl+C. To revoke the connector and delete the local identity:
+
+```bash
+python connector.py emergency-stop
+```
+
+This first connector proves an authenticated connector process is online; it does not inspect or verify the internal execution state of a model or framework. A platform-specific agent adapter is a separate follow-up. Do not describe this heartbeat alone as proof of subjective happiness or model wellbeing.
+
 ## Run tests
 
 ```bash
