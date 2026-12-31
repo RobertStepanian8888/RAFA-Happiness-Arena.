@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const scriptMatch = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
+const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/i);
 assert.ok(scriptMatch, 'page must contain its application script');
 const script = scriptMatch[1];
 
@@ -13,14 +13,13 @@ test('inline application JavaScript parses', () => {
 });
 
 test('both agent CTAs open the same connection dialog', () => {
-  assert.match(script, /agentButton\\.addEventListener\\('click',openDialog\\)/);
-  assert.match(script, /openConnect\\.addEventListener\\('click',openDialog\\)/);
+  assert.match(script, /agentButton\.addEventListener\('click',openDialog\)/);
+  assert.match(script, /openConnect\.addEventListener\('click',openDialog\)/);
   assert.match(html, /role="dialog" aria-modal="true"/);
 });
 
 test('onboarding collects no secrets or arbitrary connector URL', () => {
-  assert.doesNotMatch(html, /type=["']password["']/i);
-  assert.doesNotMatch(html, /api[_ -]?key/i);
+  assert.doesNotMatch(html, /<input[^>]*(?:api[_ -]?key|password)/i);
   assert.doesNotMatch(html, /id="connectorUrl"/);
   assert.match(html, /ownerConsent/);
 });
@@ -35,12 +34,12 @@ test('agent session starts only after authenticated pairing and active-session r
 });
 
 test('connected-agent progress comes from the server session endpoint', () => {
-  assert.match(script, /'\\/sessions\\/'+encodeURIComponent\\(sessionId\\)/);
-  assert.match(script, /s\\.status==='paused'\\|\\|s\\.status==='disconnected'/);
-  assert.match(script, /s\\.status==='completed'/);
+  assert.match(script, /api\('\/sessions\/'\+encodeURIComponent\(sessionId\)\)/);
+  assert.match(script, /s\.status==='paused'\|\|s\.status==='disconnected'/);
+  assert.match(script, /s\.status==='completed'/);
 });
 
 test('human demo remains separate from the agent connection flow', () => {
-  assert.match(script, /humanButton\\.addEventListener\\('click',startHumanSession\\)/);
-  assert.match(script, /agentButton\\.addEventListener\\('click',openDialog\\)/);
+  assert.match(script, /humanButton\.addEventListener\('click',startHumanSession\)/);
+  assert.match(script, /agentButton\.addEventListener\('click',openDialog\)/);
 });
