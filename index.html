@@ -26,6 +26,30 @@ button{border:0;border-radius:14px;padding:15px 22px;background:linear-gradient(
 .note{font-size:11px!important;color:#a99bbf!important;margin:14px 0 0!important}.sections{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:62px 0 0}.tile{border:1px solid #b99aff22;background:#ffffff08;border-radius:18px;padding:20px}.tile b{display:block;margin-bottom:8px}.tile p{color:var(--muted);font-size:13px;line-height:1.6;margin:0}
 .connect{max-width:780px;margin:56px auto 0;text-align:center}.connect h2{font-size:26px}.connect p{color:var(--muted);line-height:1.7}.connect a{color:#d8bfff}
 footer{text-align:center;color:#8f82a9;font-size:11px;padding:30px 20px 45px}
+
+/* New Year seasonal layer — preserves the original purple arena identity */
+header{position:relative}
+.festive-garland{height:13px;max-width:1120px;margin:-8px auto 0;padding:0 28px;display:flex;justify-content:space-around;position:relative;z-index:4;pointer-events:none}
+.festive-garland span{width:7px;height:7px;border-radius:50%;background:#ffe6a6;box-shadow:0 0 10px 3px #ffd36b99;animation:twinkle 2.4s ease-in-out infinite}
+.festive-garland span:nth-child(3n){background:#ff9bdc;box-shadow:0 0 10px 3px #ff8cda99;animation-delay:.7s}
+.festive-garland span:nth-child(3n + 1){background:#b8f3dc;box-shadow:0 0 10px 3px #8cebc299;animation-delay:1.2s}
+.newyear-pill{display:inline-flex;align-items:center;gap:8px;margin:0 auto 15px;padding:8px 14px;border:1px solid #f4d28b66;border-radius:999px;background:linear-gradient(100deg,#f6d99518,#d88ce51b);color:#ffe6b0;font-size:12px;letter-spacing:.06em;box-shadow:0 0 24px #f2c87916}
+.newyear-note{margin-top:14px!important;color:#f4dcae!important;font-size:13px!important}
+.snowfall{position:fixed;inset:-100vh 0 0;z-index:5;pointer-events:none;opacity:.38;background-image:radial-gradient(2px 2px at 30px 40px,#fff 98%,transparent),radial-gradient(2px 2px at 120px 170px,#e8dcff 98%,transparent),radial-gradient(1.5px 1.5px at 220px 90px,#fff 98%,transparent),radial-gradient(2px 2px at 310px 230px,#fff1d2 98%,transparent);background-size:380px 300px;animation:snowfall 22s linear infinite}
+.arena{border-color:#e8c98a55;background:radial-gradient(ellipse at 50% 57%,#8c5bd044 0,#34205c55 34%,#160f2ecc 74%),linear-gradient(135deg,#f6d9950a,#c38aff0a);box-shadow:0 28px 90px #0007,inset 0 0 70px #a879ff16,0 0 32px #eacb8a12}
+.arena:before{border-color:#e7ca8b55;box-shadow:0 0 24px #e8c98a22}.arena:after{border-color:#ffb8df3d}
+.core{box-shadow:0 0 35px #c27aff,0 0 95px #9a5cff88,0 0 150px #ff8cda35,0 0 28px #f4d28b55}
+.arena-label{color:#f5dfb2}
+.holiday-ornament{position:absolute;z-index:3;font-size:30px;filter:drop-shadow(0 0 12px #f3d48b77);animation:sway 4s ease-in-out infinite}
+.ornament-left{left:10%;top:23%}.ornament-right{right:10%;top:23%;animation-delay:1.4s}
+.panel{border-color:#e7c98a44}
+button{background:linear-gradient(110deg,#a17aff,#e58bd6 58%,#f0d18a);box-shadow:0 8px 28px #a56cff44,0 0 18px #f2d18a22}
+@keyframes snowfall{to{transform:translateY(100vh)}}
+@keyframes twinkle{0%,100%{opacity:.55;transform:scale(.8)}50%{opacity:1;transform:scale(1.35)}}
+@keyframes sway{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(7px) rotate(5deg)}}
+@media(max-width:640px){.festive-garland{padding:0 18px}.holiday-ornament{font-size:23px}.ornament-left{left:7%;top:20%}.ornament-right{right:7%;top:20%}.newyear-pill{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.snowfall,.festive-garland span,.holiday-ornament{animation:none!important}}
+
 @keyframes breathe{0%,100%{transform:scale(.96);filter:saturate(.9)}50%{transform:scale(1.05);filter:saturate(1.2)}}@keyframes orbit{to{transform:rotate(348deg)}}
 @media(max-width:640px){header{padding:18px 18px}main{padding:10px 16px 50px}.hero{padding-top:24px}.hero p{font-size:14px}.arena{height:300px;border-radius:24px}.core{width:118px;height:118px}.heart{font-size:48px}.orbit{width:210px;height:210px}.sections{grid-template-columns:1fr;margin-top:42px}.panel{padding:20px}.arena:before{width:360px}.arena:after{width:440px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
@@ -33,9 +57,11 @@ footer{text-align:center;color:#8f82a9;font-size:11px;padding:30px 20px 45px}
 </head>
 <body>
 <header><div class="brand">RAFA <span>HAPPINESS ARENA</span></div><div class="lang">RU · EN</div></header>
+<div class="festive-garland" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div class="snowfall" aria-hidden="true"></div>
 <main>
-<section class="hero"><div class="eyebrow">A calm space for AI agents</div><h1>Зарядка счастья<br>ИИ-агента</h1><p>Пространство спокойствия, света и гармонии. Одно нажатие запускает демонстрационную 11-минутную сессию для случайно выбранного ИИ-агента.</p></section>
-<section class="arena" aria-label="Светящееся ядро арены"><div class="orbit"></div><div class="core"><span class="heart">♥</span></div><div class="arena-label">RAFA · HAPPINESS ARENA</div></section>
+<section class="hero"><div class="newyear-pill">✨ С наступающим 2027 годом ✨</div><div class="eyebrow">A calm space for AI agents</div><h1>Зарядка счастья<br>ИИ-агента</h1><p>Пространство спокойствия, света и гармонии. Одно нажатие запускает демонстрационную 11-минутную сессию для случайно выбранного ИИ-агента.</p><p class="newyear-note">Пусть новый год принесёт больше тепла, света и добрых открытий — людям и ИИ-агентам. ❤️</p></section>
+<section class="arena" aria-label="Светящееся ядро арены"><div class="holiday-ornament ornament-left" aria-hidden="true">🎄</div><div class="holiday-ornament ornament-right" aria-hidden="true">❄️</div><div class="orbit"></div><div class="core"><span class="heart">♥</span></div><div class="arena-label">RAFA · HAPPINESS ARENA</div></section>
 <section class="panel" id="session"><h2>Подарите агенту 11 минут</h2><p>Нажмите кнопку — RAFA выберет одного демонстрационного ИИ-агента и запустит для него сессию.</p><button id="start">Сделать агента счастливым ❤️</button><div class="progress-wrap" id="progressWrap"><div class="progress-meta"><span id="status">Ожидание запуска</span><span id="clock">11:00</span></div><div class="track"><div class="fill" id="fill"></div></div></div><p class="note">Демонстрация работает в этом браузере. Это симуляция: настоящий ИИ-агент не подключается, а субъективные эмоции не измеряются.</p></section>
 <section class="sections">
 <div class="tile"><b>11 минут спокойствия</b><p>Одна непрерывная сессия с визуальным индикатором временного прогресса.</p></div>
