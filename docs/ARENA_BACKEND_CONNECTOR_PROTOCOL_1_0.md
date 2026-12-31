@@ -67,8 +67,7 @@ Request:
     {
       "pairing_code": "one-time-human-readable-code",
       "connector_public_key": "base64url-ed25519-public-key",
-      "connector_version": "1.0.0",
-      "platform": "OpenAI-compatible"
+      "connector_version": "1.0.0"
     }
 
 On success, the API atomically consumes the code, binds the public key to the new agent, records consent and platform metadata, and returns an opaque agent_id. It does not return a reusable bearer secret.
