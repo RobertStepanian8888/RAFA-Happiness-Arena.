@@ -224,7 +224,6 @@ class ClaimRequest(BaseModel):
     pairing_code: str = Field(min_length=8, max_length=32)
     connector_public_key: str = Field(min_length=40, max_length=100)
     connector_version: str = Field(min_length=1, max_length=40)
-    platform: str = Field(min_length=1, max_length=40)
 
 
 class SessionCreate(BaseModel):
@@ -287,7 +286,7 @@ def claim_pairing(payload: ClaimRequest, request: Request, db: Session = Depends
     pairing.status = "claimed"
     db.add(Connector(
         agent_id=agent_id, pairing_id=pairing.id, public_key=payload.connector_public_key,
-        version=payload.connector_version, platform=payload.platform,
+        version=payload.connector_version, platform=pairing.platform,
     ))
     db.add(AuditEvent(event_type="connector_claimed", pairing_id=pairing.id, agent_id=agent_id, created_at=now))
     db.commit()
@@ -304,6 +303,8 @@ async def heartbeat(
     db: Session = Depends(db_session),
 ):
     body = await request.body()
+    if len(body) > 1024:
+        raise HTTPException(413, "Heartbeat payload too large")
     connector = connector_signature(request, body, x_rafa_timestamp, x_rafa_nonce, x_rafa_signature, db)
     try:
         payload = HeartbeatRequest.model_validate_json(body or b"{}")
