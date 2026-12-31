@@ -17,6 +17,8 @@ By default, local development uses SQLite at `backend/rafa_arena.db`. For Postgr
 
 ## API behavior
 
+This prototype uses an owner-consent checkbox and possession of a short-lived one-time pairing code; it does not yet provide user accounts or independently verify the legal identity of the owner. Add an appropriate owner-authentication layer before broad public launch.
+
 - Pairing codes are single-use, 128-bit random values, expire after five minutes, and are rate-limited.
 - Browser access tokens are 256-bit random values, stored hashed by the API, and held in the browser's memory only. They are scoped to one pairing and remain valid long enough to read the complete 11-minute session.
 - The owner-hosted connector generates an Ed25519 key locally. Only its public key is registered with RAFA.
