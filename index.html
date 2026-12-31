@@ -157,8 +157,7 @@ footer{text-align:center;color:#8f82a9;font-size:11px;padding:30px 20px 45px}
     if(!pairing.pairing_id||!pairing.pairing_access_token)throw new Error('Сервис RAFA не вернул защищённые данные подключения.');
     pairingAccessToken=pairing.pairing_access_token;
     if(pairing.pairing_code){
-      requestPreview.textContent='Код подключения: '+pairing.pairing_code+'
-Ожидаем подтверждения в среде владельца агента…';
+      requestPreview.textContent='Код подключения: '+pairing.pairing_code+'\nОжидаем подтверждения в среде владельца агента…';
       requestPreview.style.display='block';
     }
     connectStatus.textContent='Запрос создан. Подтверди подключение агента в своей среде. После подтверждения сессия начнётся автоматически.';
