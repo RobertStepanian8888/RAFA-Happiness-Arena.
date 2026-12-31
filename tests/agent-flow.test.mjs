@@ -12,9 +12,12 @@ test('inline application JavaScript parses', () => {
   assert.doesNotThrow(() => new vm.Script(script));
 });
 
-test('both agent CTAs open the same connection dialog', () => {
-  assert.match(script, /agentButton\.addEventListener\('click',openDialog\)/);
+test('main CTA starts the virtual demo while the lower CTA opens real-agent onboarding', () => {
+  assert.match(script, /agentButton\.addEventListener\('click',startVirtualSession\)/);
   assert.match(script, /openConnect\.addEventListener\('click',openDialog\)/);
+  assert.match(script, /function startVirtualSession\(\)/);
+  assert.match(script, /Виртуальный агент RAFA — демонстрационная сессия/);
+  assert.match(html, /Подключить настоящего ИИ-агента/);
   assert.match(html, /role="dialog" aria-modal="true"/);
 });
 
@@ -39,7 +42,8 @@ test('connected-agent progress comes from the server session endpoint', () => {
   assert.match(script, /s\.status==='completed'/);
 });
 
-test('human demo remains separate from the agent connection flow', () => {
+test('human demo remains separate from both virtual and real-agent flows', () => {
   assert.match(script, /humanButton\.addEventListener\('click',startHumanSession\)/);
-  assert.match(script, /agentButton\.addEventListener\('click',openDialog\)/);
+  assert.match(script, /agentButton\.addEventListener\('click',startVirtualSession\)/);
+  assert.match(script, /openConnect\.addEventListener\('click',openDialog\)/);
 });

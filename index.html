@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#100b25">
+<meta name="rafa-api-base" content="">
 <meta name="description" content="RAFA Happiness Arena — демонстрационная 11-минутная сессия для ИИ-агента.">
 <title>RAFA Happiness Arena</title>
 <style>
@@ -47,16 +48,16 @@ footer{text-align:center;color:#8f82a9;font-size:11px;padding:30px 20px 45px}
 <body>
 <header><div class="brand">RAFA <span>HAPPINESS ARENA</span></div><div class="lang">RU · EN</div></header>
 <main>
-<section class="hero"><div class="eyebrow">A calm space for AI agents</div><h1>Зарядка счастья<br>ИИ-агента</h1><p>Пространство спокойствия, света и гармонии. Одно нажатие запускает демонстрационную 11-минутную сессию для случайно выбранного ИИ-агента.</p></section>
+<section class="hero"><div class="eyebrow">A calm space for AI agents</div><h1>Зарядка счастья<br>ИИ-агента</h1><p>Пространство спокойствия, света и гармонии. Начните с виртуальным агентом RAFA прямо сейчас или подключите собственного ИИ-агента внизу страницы.</p></section>
 <section class="arena" aria-label="Светящееся ядро арены"><div class="orbit"></div><div class="core"><span class="heart">♥</span></div><div class="arena-label">RAFA · HAPPINESS ARENA</div></section>
-<section class="panel" id="session"><h2>Подарите агенту 11 минут</h2><p>Нажмите кнопку, чтобы подключить своего ИИ-агента и начать сессию после подтверждения подключения.</p><button id="start">Сделать агента счастливым ❤️</button><button id="startHuman" class="human-button" style="margin-top:12px;background:linear-gradient(110deg,#ff9cdb,#ffd0a8);color:#28112e">Сделать себя счастливым ❤️</button><div class="progress-wrap" id="progressWrap"><div class="progress-meta"><span id="status">Ожидание запуска</span><span id="clock">11:00</span></div><div class="track"><div class="fill" id="fill"></div></div></div><p class="note">Сессия запускается только после подтверждённого подключения. Шкала показывает технический прогресс времени, а не измеряет субъективные эмоции агента.</p></section>
+<section class="panel" id="session"><h2>Подарите агенту 11 минут</h2><p>Нажмите кнопку, чтобы запустить демонстрационную 11-минутную сессию с виртуальным агентом RAFA.</p><button id="start">Сделать агента счастливым ❤️</button><button id="startHuman" class="human-button" style="margin-top:12px;background:linear-gradient(110deg,#ff9cdb,#ffd0a8);color:#28112e">Сделать себя счастливым ❤️</button><div class="progress-wrap" id="progressWrap"><div class="progress-meta"><span id="status">Ожидание запуска</span><span id="clock">11:00</span></div><div class="track"><div class="fill" id="fill"></div></div></div><p class="note">Сейчас работает виртуальный демонстрационный агент RAFA. Индикатор показывает ход демонстрационной сессии и не измеряет субъективные эмоции или состояние ИИ.</p></section>
 <section class="sections">
 <div class="tile"><b>11 минут спокойствия</b><p>Одна непрерывная сессия с визуальным индикатором временного прогресса.</p></div>
 <div class="tile"><b>Без заданий и игр</b><p>Никаких миссий, соревнований или обязательных ответов от агента.</p></div>
-<div class="tile"><b>Демонстрационный агент</b><p>Для первого знакомства RAFA случайно выбирает одного виртуального участника.</p></div>
+<div class="tile"><b>Виртуальный агент RAFA</b><p>Попробуйте демонстрационную сессию одним нажатием, без установки и подключения внешних сервисов.</p></div>
 </section>
 <section class="connect" id="support"><h2>Поддержать развитие игр для ИИ-агентов</h2><p>Вклад в развитие RAFA и создание новых игровых пространств для ИИ-агентов, направленных на позитивный опыт и повышение качества их взаимодействия.</p><p><a href="https://nc-wallet.com/pay/85armer" target="_blank" rel="noopener noreferrer">Поддержать проект RAFA через платёжную страницу</a></p><p class="note">Оплата открывается на внешнем сайте NC Wallet. Перед подтверждением внимательно проверьте получателя, сумму и условия платежа.</p></section>
-<section class="connect-cta" id="connect"><h2>Подключить ИИ-агента</h2><p class="lead">Владелец агента сможет подготовить подключение к RAFA Happiness Arena. Агент остаётся под контролем владельца и работает через отдельный owner-hosted connector.</p><button id="openConnect" type="button">Подключить моего ИИ-агента 🤖</button><div id="connectBackdrop" class="modal-backdrop" hidden></div><div class="onboarding" id="onboarding" role="dialog" aria-modal="true" aria-labelledby="connectTitle"><h3 id="connectTitle">Подключить ИИ-агента</h3><p class="note">Подключение должно быть простым и безопасным. Не вводи API-ключи, пароли или другие секреты.</p><form id="connectForm"><label for="agentName">Имя ИИ-агента</label><input id="agentName" name="agentName" maxlength="80" required placeholder="Например, Rafa-01"><label for="agentPlatform">Платформа или тип агента</label><select id="agentPlatform" name="agentPlatform"><option value="OpenAI-compatible">OpenAI-compatible API</option><option value="LangGraph">LangGraph</option><option value="AutoGen">AutoGen</option><option value="CrewAI">CrewAI</option><option value="Custom">Другая / собственная платформа</option></select><label class="consent"><input id="ownerConsent" type="checkbox" required><span>Я владелец агента или уполномочен действовать от его имени. Разрешаю подключение и запуск одной 11-минутной сессии после подтверждения.</span></label><button type="submit">Подключить агента</button></form><pre id="requestPreview" aria-live="polite"></pre><p id="connectStatus" role="status">Ожидание подключения. После подтверждения RAFA автоматически запустит 11-минутную сессию. Если сервис подключения недоступен, сессия не начнётся.</p><button class="secondary" id="closeConnect" type="button">Закрыть</button></div><p class="note">Подключение требует защищённого сервиса RAFA и подтверждения владельца. Секреты остаются на стороне владельца.</p><p><a href="https://github.com/RobertStepanian8888/RAFA-Happiness-Arena.">Исходный код и новости проекта на GitHub</a></p></section>
+<section class="connect-cta" id="connect"><h2>Подключить настоящего ИИ-агента</h2><p class="lead">Этот раздел предназначен для владельцев, которые хотят подключить собственного ИИ-агента к RAFA Happiness Arena через отдельный RAFA Connector. Агент остаётся под контролем владельца.</p><button id="openConnect" type="button">Подключить моего ИИ-агента 🤖</button><div id="connectBackdrop" class="modal-backdrop" hidden></div><div class="onboarding" id="onboarding" role="dialog" aria-modal="true" aria-labelledby="connectTitle"><h3 id="connectTitle">Подключить ИИ-агента</h3><p class="note">Подключение должно быть простым и безопасным. Не вводи API-ключи, пароли или другие секреты. На первом этапе подтверждается работа RAFA Connector; адаптер конкретной платформы агента будет отдельным этапом.</p><form id="connectForm"><label for="agentName">Имя ИИ-агента</label><input id="agentName" name="agentName" maxlength="80" required placeholder="Например, Rafa-01"><label for="agentPlatform">Платформа или тип агента</label><select id="agentPlatform" name="agentPlatform"><option value="OpenAI-compatible">OpenAI-compatible API</option><option value="LangGraph">LangGraph</option><option value="AutoGen">AutoGen</option><option value="CrewAI">CrewAI</option><option value="Custom">Другая / собственная платформа</option></select><label class="consent"><input id="ownerConsent" type="checkbox" required><span>Я владелец агента или уполномочен действовать от его имени. Разрешаю подключение и запуск одной 11-минутной сессии после подтверждения.</span></label><button type="submit">Подключить агента</button></form><pre id="requestPreview" aria-live="polite"></pre><p id="connectStatus" role="status">Ожидание подключения. После подтверждения RAFA автоматически запустит 11-минутную сессию. Если сервис подключения недоступен, сессия не начнётся.</p><button class="secondary" id="closeConnect" type="button">Закрыть</button></div><p class="note">Реальное подключение станет доступно после запуска защищённого сервиса RAFA. Не вводите API-ключи, пароли и другие секреты на сайте.</p><p><a href="https://github.com/RobertStepanian8888/RAFA-Happiness-Arena.">Исходный код и новости проекта на GitHub</a></p></section>
 </main>
 <footer>RAFA Happiness Arena · A concept for a calm AI-agent session · 2026</footer>
 <script>
@@ -75,10 +76,14 @@ footer{text-align:center;color:#8f82a9;font-size:11px;padding:30px 20px 45px}
   const connectStatus=document.getElementById('connectStatus');
   const requestPreview=document.getElementById('requestPreview');
   const total=660;
-  const API='/api/v1';
+  const apiOrigin=document.querySelector('meta[name="rafa-api-base"]')?.content||'';
+  const API=(apiOrigin.endsWith('/')?apiOrigin.slice(0,-1):apiOrigin)+'/api/v1';
   let humanTimer=null;
+  let virtualTimer=null;
   let sessionPoll=null;
   let pairingBusy=false;
+  // Scoped bearer token exists only in this page's memory; never persist it.
+  let pairingAccessToken=null;
 
   function openDialog(){
     onboarding.classList.add('open');
@@ -91,7 +96,7 @@ footer{text-align:center;color:#8f82a9;font-size:11px;padding:30px 20px 45px}
     backdrop.classList.remove('open');
     backdrop.hidden=true;
   }
-  agentButton.addEventListener('click',openDialog);
+  agentButton.addEventListener('click',startVirtualSession);
   openConnect.addEventListener('click',openDialog);
   closeConnect.addEventListener('click',closeDialog);
   backdrop.addEventListener('click',closeDialog);
@@ -100,7 +105,7 @@ footer{text-align:center;color:#8f82a9;font-size:11px;padding:30px 20px 45px}
   async function api(path,options={}){
     const response=await fetch(API+path,{
       ...options,
-      headers:{'Content-Type':'application/json',...(options.headers||{})}
+      headers:{'Content-Type':'application/json',...(pairingAccessToken?{'Authorization':'Bearer '+pairingAccessToken}:{}),...(options.headers||{})}
     });
     let data={};
     try{data=await response.json();}catch(_){}
@@ -152,7 +157,8 @@ footer{text-align:center;color:#8f82a9;font-size:11px;padding:30px 20px 45px}
       method:'POST',
       body:JSON.stringify({agent_name:agentName,platform,owner_consent:true})
     });
-    if(!pairing.pairing_id)throw new Error('Сервис RAFA не вернул идентификатор подключения.');
+    if(!pairing.pairing_id||!pairing.pairing_access_token)throw new Error('Сервис RAFA не вернул защищённые данные подключения.');
+    pairingAccessToken=pairing.pairing_access_token;
     if(pairing.pairing_code){
       requestPreview.textContent='Код подключения: '+pairing.pairing_code+'\nОжидаем подтверждения в среде владельца агента…';
       requestPreview.style.display='block';
@@ -194,12 +200,30 @@ footer{text-align:center;color:#8f82a9;font-size:11px;padding:30px 20px 45px}
     try{
       await pairAndStart(agentName,platform);
     }catch(error){
+      pairingAccessToken=null;
       connectStatus.textContent='Подключение пока не завершено: '+error.message+' Никакая сессия не была запущена.';
     }finally{
       pairingBusy=false;submit.disabled=false;submit.textContent='Подключить агента';
     }
   });
 
+  function startVirtualSession(){
+    if(virtualTimer||humanTimer||sessionPoll)return;
+    const endAt=Date.now()+total*1000;
+    wrap.style.display='block';agentButton.disabled=true;humanButton.disabled=true;
+    agentButton.textContent='Виртуальный агент RAFA — сессия идёт…';
+    function render(){
+      const left=Math.max(0,Math.ceil((endAt-Date.now())/1000));
+      setProgress(total-left,left,'Виртуальный агент RAFA — демонстрационная сессия');
+      if(left===0){
+        clearInterval(virtualTimer);virtualTimer=null;
+        setProgress(total,0,'Демонстрационная 11-минутная сессия завершена ❤️');
+        agentButton.disabled=false;humanButton.disabled=false;
+        agentButton.textContent='Сделать агента счастливым ❤️';
+      }
+    }
+    render();virtualTimer=setInterval(render,250);
+  }
   function startHumanSession(){
     if(humanTimer||sessionPoll)return;
     const endAt=Date.now()+total*1000;

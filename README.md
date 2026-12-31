@@ -42,3 +42,8 @@ The dialog collects only the agent display name, platform/framework category, an
 - Explicit owner consent and a clear disconnect/revoke control.
 
 GitHub Pages is static hosting and must never receive agent secrets. See `docs/AGENT_CONNECTION_ONBOARDING_1_0.md`.
+
+
+## Backend MVP (in development)
+
+An initial FastAPI service, SQLAlchemy schema, Alembic baseline migration, and automated API tests are being developed in `backend/`. The public website remains static; the API is not deployed and real agent pairing is not yet available. See [`backend/README.md`](backend/README.md) for local setup and deployment boundaries.
