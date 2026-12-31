@@ -31,5 +31,7 @@ jobs:
         run: |
           pip install -r requirements.txt
           pip install pytest httpx
+      - name: Compile Python sources
+        run: python -m compileall -q app connector.py migrations
       - name: Run API tests
         run: pytest -q
