@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const scriptMatch = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
+assert.ok(scriptMatch, 'page must contain its application script');
+const script = scriptMatch[1];
+
+test('inline application JavaScript parses', () => {
+  assert.doesNotThrow(() => new vm.Script(script));
+});
+
+test('both agent CTAs open the same connection dialog', () => {
+  assert.match(script, /agentButton\\.addEventListener\\('click',openDialog\\)/);
+  assert.match(script, /openConnect\\.addEventListener\\('click',openDialog\\)/);
+  assert.match(html, /role="dialog" aria-modal="true"/);
+});
+
+test('onboarding collects no secrets or arbitrary connector URL', () => {
+  assert.doesNotMatch(html, /type=["']password["']/i);
+  assert.doesNotMatch(html, /api[_ -]?key/i);
+  assert.doesNotMatch(html, /id="connectorUrl"/);
+  assert.match(html, /ownerConsent/);
+});
+
+test('agent session starts only after authenticated pairing and active-session response', () => {
+  const connectedGate = script.indexOf("paired.status!=='connected'");
+  const sessionRequest = script.indexOf("'/agents/'+encodeURIComponent(paired.agent.id)+'/sessions'");
+  const activeGate = script.indexOf("session.status!=='active'");
+  const sessionDisplay = script.indexOf('watchSession(session.session_id');
+  assert.ok(connectedGate >= 0 && sessionRequest > connectedGate);
+  assert.ok(activeGate > sessionRequest && sessionDisplay > activeGate);
+});
+
+test('connected-agent progress comes from the server session endpoint', () => {
+  assert.match(script, /'\\/sessions\\/'+encodeURIComponent\\(sessionId\\)/);
+  assert.match(script, /s\\.status==='paused'\\|\\|s\\.status==='disconnected'/);
+  assert.match(script, /s\\.status==='completed'/);
+});
+
+test('human demo remains separate from the agent connection flow', () => {
+  assert.match(script, /humanButton\\.addEventListener\\('click',startHumanSession\\)/);
+  assert.match(script, /agentButton\\.addEventListener\\('click',openDialog\\)/);
+});
