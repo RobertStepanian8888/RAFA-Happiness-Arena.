@@ -78,7 +78,7 @@ footer{text-align:center;color:#8f82a9;font-size:11px;padding:30px 20px 45px}
   const API='/api/v1';
   let humanTimer=null;
   let sessionPoll=null;
-  let pairingBusy=false;
+  let pairingBusy=false;\n  // Scoped bearer token exists only in this page's memory; never persist it.\n  let pairingAccessToken=null;
 
   function openDialog(){
     onboarding.classList.add('open');
@@ -100,7 +100,7 @@ footer{text-align:center;color:#8f82a9;font-size:11px;padding:30px 20px 45px}
   async function api(path,options={}){
     const response=await fetch(API+path,{
       ...options,
-      headers:{'Content-Type':'application/json',...(options.headers||{})}
+      headers:{'Content-Type':'application/json',...(pairingAccessToken?{'Authorization':'Bearer '+pairingAccessToken}:{}),...(options.headers||{})}
     });
     let data={};
     try{data=await response.json();}catch(_){}
@@ -152,7 +152,7 @@ footer{text-align:center;color:#8f82a9;font-size:11px;padding:30px 20px 45px}
       method:'POST',
       body:JSON.stringify({agent_name:agentName,platform,owner_consent:true})
     });
-    if(!pairing.pairing_id)throw new Error('Сервис RAFA не вернул идентификатор подключения.');
+    if(!pairing.pairing_id||!pairing.pairing_access_token)throw new Error('Сервис RAFA не вернул защищённые данные подключения.');\n    pairingAccessToken=pairing.pairing_access_token;
     if(pairing.pairing_code){
       requestPreview.textContent='Код подключения: '+pairing.pairing_code+'\nОжидаем подтверждения в среде владельца агента…';
       requestPreview.style.display='block';
@@ -194,7 +194,7 @@ footer{text-align:center;color:#8f82a9;font-size:11px;padding:30px 20px 45px}
     try{
       await pairAndStart(agentName,platform);
     }catch(error){
-      connectStatus.textContent='Подключение пока не завершено: '+error.message+' Никакая сессия не была запущена.';
+      pairingAccessToken=null;\n      connectStatus.textContent='Подключение пока не завершено: '+error.message+' Никакая сессия не была запущена.';
     }finally{
       pairingBusy=false;submit.disabled=false;submit.textContent='Подключить агента';
     }
