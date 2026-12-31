@@ -325,13 +325,14 @@ async def heartbeat(
         db.add(AuditEvent(event_type="emergency_stop", pairing_id=pairing.id, agent_id=agent_id, created_at=now))
         db.commit()
         return {"status": "revoked"}
-    previous = connector.last_heartbeat
-    if previous and pairing.session_id:
+    if pairing.session_id:
         arena_session = db.get(ArenaSession, pairing.session_id)
         if arena_session and arena_session.status in {"active", "disconnected"}:
-            raw_gap = max(0, int((now - aware(previous)).total_seconds()))
-            gap = min(raw_gap, CONNECTOR_HEARTBEAT_SECONDS + 5)
+            # Account only time since the session's own last checkpoint, never
+            # time before session creation or across a missed-heartbeat gap.
+            raw_gap = max(0, int((now - aware(arena_session.last_accounted_at)).total_seconds()))
             if raw_gap <= CONNECTOR_TIMEOUT_SECONDS:
+                gap = min(raw_gap, CONNECTOR_HEARTBEAT_SECONDS + 5)
                 arena_session.elapsed_seconds = min(arena_session.duration_seconds, arena_session.elapsed_seconds + gap)
                 if arena_session.elapsed_seconds >= arena_session.duration_seconds:
                     arena_session.status = "completed"
