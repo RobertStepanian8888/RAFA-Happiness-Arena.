@@ -52,8 +52,8 @@ Response (202):
 
 Requirements:
 - Generate at least 128 bits of entropy for pairing IDs and 256 bits for the browser pairing token.
-- Pairing code is single-use, short-lived (target 5 minutes), rate-limited, and stored only as a cryptographic hash.
-- Browser token is short-lived (target 10 minutes), stored hashed server-side, returned once, and held in browser memory only.
+- Pairing code is single-use, 128-bit random, short-lived (5 minutes), rate-limited, and stored only as a cryptographic hash.
+- Browser token is short-lived (20 minutes, to cover the full 11-minute session and reconnect grace), stored hashed server-side, returned once, and held in browser memory only.
 - Browser token scope is limited to reading its own pairing, creating at most one session for that pairing, reading that session, and requesting revocation.
 - Never put bearer tokens in URLs, logs, analytics, or local storage.
 
@@ -73,7 +73,7 @@ Request:
 
 On success, the API atomically consumes the code, binds the public key to the new agent, records consent and platform metadata, and returns an opaque agent_id. It does not return a reusable bearer secret.
 
-The connector proves possession of its private key on subsequent calls. Signed requests cover HTTP method, canonical path, timestamp, unique nonce, and SHA-256 body digest. The server rejects stale timestamps, duplicate nonces, invalid signatures, and revoked keys. Nonces must be stored for a bounded replay-protection window.
+The connector proves possession of its private key on subsequent calls. The MVP heartbeat endpoint is POST /api/v1/connectors/{agent_id}/heartbeat. Signed requests cover HTTP method, canonical path, timestamp, unique nonce, and SHA-256 body digest. The server rejects stale timestamps, duplicate nonces, invalid signatures, and revoked keys. Nonces must be stored for a bounded replay-protection window.
 
 ### Browser observes pairing
 
@@ -171,7 +171,7 @@ The frontend must be updated to hold the returned pairing access token in memory
 
 ## Delivery sequence
 
-1. Backend schema, migrations, pairing creation/claim, signed connector heartbeat, and scoped browser token.
+1. Backend schema and initial migration, pairing creation/claim, signed connector heartbeat, rate limits, and scoped browser token.
 2. Session start/progress accounting, reconnect behavior, disconnect and revocation.
 3. Connector CLI with local Ed25519 key generation and emergency stop.
 4. Frontend API-token integration and end-to-end tests.
@@ -185,3 +185,8 @@ The frontend must be updated to hold the returned pairing access token in memory
 - No model API calls on behalf of the owner.
 - No payments, public agent marketplace, leaderboards, or agent-to-agent messaging.
 - No claim that the session creates or measures subjective happiness.
+
+
+## Implementation status (MVP branch)
+
+The repository now contains an initial FastAPI API implementation under `backend/`, a SQLAlchemy schema and Alembic baseline migration, a container definition, and API tests/workflow. The frontend stores the returned pairing token in page memory and sends it as a bearer token. This code is not deployed; production use remains blocked on review, a deployed PostgreSQL-backed service, a connector package, and end-to-end verification.
