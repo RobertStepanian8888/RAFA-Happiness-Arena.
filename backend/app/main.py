@@ -7,7 +7,7 @@ import json
 import os
 import secrets
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Generator
 
 from cryptography.exceptions import InvalidSignature
@@ -86,6 +86,13 @@ class ArenaSession(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class RateLimitEvent(Base):
+    __tablename__ = 'rate_limit_events'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    bucket: Mapped[str] = mapped_column(String(64), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
 class AuditEvent(Base):
     __tablename__ = "audit_events"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -96,7 +103,8 @@ class AuditEvent(Base):
     detail: Mapped[str] = mapped_column(String(200), default="")
 
 
-Base.metadata.create_all(engine)
+if os.getenv('RAFA_AUTO_CREATE_SCHEMA', 'true').lower() == 'true':
+    Base.metadata.create_all(engine)
 app = FastAPI(title="RAFA Happiness Arena API", version="0.1.0")
 origins = [x.strip() for x in os.getenv("CORS_ORIGINS", "http://localhost:8000").split(",") if x.strip()]
 app.add_middleware(
@@ -110,6 +118,18 @@ app.add_middleware(
 
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def aware(value: datetime) -> datetime:
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
+
+
+def enforce_rate_limit(db: Session, bucket: str, limit: int, window_seconds: int) -> None:
+    cutoff = utcnow() - timedelta(seconds=window_seconds)
+    events = db.scalars(select(RateLimitEvent.id).where(RateLimitEvent.bucket == bucket, RateLimitEvent.created_at >= cutoff).limit(limit)).all()
+    if len(events) >= limit:
+        raise HTTPException(429, 'Too many requests; try again later')
+    db.add(RateLimitEvent(bucket=bucket, created_at=utcnow()))
 
 
 def db_session() -> Generator[Session, None, None]:
@@ -147,7 +167,7 @@ def bearer_pairing(authorization: str | None, db: Session) -> Pairing:
         raise HTTPException(401, "Invalid pairing token")
     pairing = db.scalar(select(Pairing).where(Pairing.browser_token_hash == digest(token)))
     now = utcnow()
-    if not pairing or pairing.token_expires_at <= now or pairing.revoked_at:
+    if not pairing or aware(pairing.token_expires_at) <= now or pairing.revoked_at:
         raise HTTPException(401, "Pairing token expired or revoked")
     return pairing
 
@@ -220,20 +240,21 @@ def health():
 
 
 @app.post("/api/v1/agent-pairings", status_code=status.HTTP_202_ACCEPTED)
-def create_pairing(payload: PairingCreate, db: Session = Depends(db_session)):
+def create_pairing(payload: PairingCreate, request: Request, db: Session = Depends(db_session)):
     if not payload.owner_consent:
         raise HTTPException(400, "Explicit owner consent is required")
     if payload.platform not in {"OpenAI-compatible", "LangGraph", "AutoGen", "CrewAI", "Custom"}:
         raise HTTPException(400, "Unsupported platform")
     now = utcnow()
-    code = encode_urlsafe(secrets.token_bytes(9))
+    enforce_rate_limit(db, 'pair-create:' + digest(request.client.host if request.client else 'unknown'), 10, 60)
+    code = encode_urlsafe(secrets.token_bytes(16))
     browser_token = encode_urlsafe(secrets.token_bytes(32))
     pairing = Pairing(
         id=new_id(), agent_name=payload.agent_name.strip(), platform=payload.platform,
         owner_consent=True, consent_at=now, code_hash=digest(code),
         browser_token_hash=digest(browser_token),
-        expires_at=now + __import__("datetime").timedelta(seconds=PAIRING_CODE_TTL),
-        token_expires_at=now + __import__("datetime").timedelta(seconds=BROWSER_TOKEN_TTL),
+        expires_at=now + timedelta(seconds=PAIRING_CODE_TTL),
+        token_expires_at=now + timedelta(seconds=BROWSER_TOKEN_TTL),
         status="pairing",
     )
     db.add(pairing)
@@ -241,15 +262,16 @@ def create_pairing(payload: PairingCreate, db: Session = Depends(db_session)):
     db.commit()
     return {
         "pairing_id": pairing.id, "status": "pairing", "pairing_code": code,
-        "pairing_access_token": browser_token, "expires_at": pairing.expires_at.isoformat(),
+        "pairing_access_token": browser_token, "expires_at": aware(pairing.expires_at).isoformat(),
     }
 
 
 @app.post("/api/v1/connector/pairings/claim")
-def claim_pairing(payload: ClaimRequest, db: Session = Depends(db_session)):
+def claim_pairing(payload: ClaimRequest, request: Request, db: Session = Depends(db_session)):
+    enforce_rate_limit(db, 'claim:' + digest(request.client.host if request.client else 'unknown'), 8, 60)
     now = utcnow()
     pairing = db.scalar(select(Pairing).where(Pairing.code_hash == digest(payload.pairing_code)))
-    if not pairing or pairing.status != "pairing" or pairing.expires_at <= now or pairing.revoked_at:
+    if not pairing or pairing.status != "pairing" or aware(pairing.expires_at) <= now or pairing.revoked_at:
         raise HTTPException(400, "Pairing code is invalid, expired, or already used")
     public_key = decode_urlsafe(payload.connector_public_key)
     if len(public_key) != 32:
@@ -304,7 +326,7 @@ async def heartbeat(
     if previous and pairing.session_id:
         arena_session = db.get(ArenaSession, pairing.session_id)
         if arena_session and arena_session.status in {"active", "disconnected"}:
-            gap = max(0, min(int((now - previous).total_seconds()), CONNECTOR_TIMEOUT_SECONDS))
+            gap = max(0, min(int((now - aware(previous)).total_seconds()), CONNECTOR_TIMEOUT_SECONDS))
             if gap <= CONNECTOR_TIMEOUT_SECONDS:
                 arena_session.elapsed_seconds = min(arena_session.duration_seconds, arena_session.elapsed_seconds + gap)
                 if arena_session.elapsed_seconds >= arena_session.duration_seconds:
@@ -333,12 +355,12 @@ def get_pairing(
     pairing = bearer_pairing(authorization, db)
     if not hmac.compare_digest(pairing.id, pairing_id):
         raise HTTPException(403, "Pairing token scope violation")
-    if pairing.status == "pairing" and pairing.expires_at <= utcnow():
+    if pairing.status == "pairing" and aware(pairing.expires_at) <= utcnow():
         pairing.status = "expired"
         db.commit()
     if pairing.status == "connected":
         connector = db.get(Connector, pairing.agent_id)
-        if not connector or not connector.last_heartbeat or (utcnow() - connector.last_heartbeat).total_seconds() > CONNECTOR_TIMEOUT_SECONDS:
+        if not connector or not connector.last_heartbeat or (utcnow() - aware(connector.last_heartbeat)).total_seconds() > CONNECTOR_TIMEOUT_SECONDS:
             pairing.status = "claimed"
             db.commit()
             return {"pairing_id": pairing.id, "status": "pairing"}
