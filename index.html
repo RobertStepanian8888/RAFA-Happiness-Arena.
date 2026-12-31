@@ -1,78 +1,95 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#100b25">
-<meta name="description" content="RAFA Happiness Arena — демонстрационная 11-минутная сессия для ИИ-агента.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071b45"><meta name="description" content="RAFA Happiness Arena — 11-минутная сессия зарядки счастья ИИ-агента.">
 <title>RAFA Happiness Arena</title>
 <style>
-:root{color-scheme:dark;--bg:#100b25;--violet:#9b73ff;--pink:#ff8cda;--muted:#c9bddf}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% 34%,#30205b 0,#17102f 38%,var(--bg) 75%);color:#fff;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
-header{max-width:1120px;margin:auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:800;letter-spacing:.16em;font-size:14px}.brand span{color:#c4a8ff}.lang{color:var(--muted);font-size:12px}
-main{max-width:1120px;margin:auto;padding:16px 24px 70px}.hero{text-align:center;padding:26px 0 34px}.eyebrow{color:#c6a9ff;text-transform:uppercase;letter-spacing:.22em;font-size:11px;font-weight:700}.hero h1{font-size:clamp(34px,6vw,64px);line-height:1.04;margin:16px auto;max-width:780px;letter-spacing:-.045em}.hero p{color:var(--muted);font-size:16px;line-height:1.7;max-width:620px;margin:0 auto}
-.arena{position:relative;max-width:780px;height:370px;margin:12px auto 28px;border:1px solid #a68aff35;border-radius:32px;overflow:hidden;background:radial-gradient(ellipse at 50% 57%,#6b3dbb44 0,#34205c44 32%,#160f2eaa 72%);box-shadow:0 28px 90px #0007,inset 0 0 70px #a879ff12;display:grid;place-items:center}
-.arena:before,.arena:after{content:"";position:absolute;width:480px;height:150px;border:1px solid #c09bff40;border-radius:50%;transform:rotate(-12deg);box-shadow:0 0 24px #a77cff22}.arena:after{width:600px;height:205px;transform:rotate(12deg);border-color:#ff9bd52b}
-.orbit{position:absolute;width:250px;height:250px;border:1px solid #d4b8ff35;border-radius:50%;box-shadow:0 0 50px #a16dff22;animation:orbit 22s linear infinite}.orbit:before{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#ffe0ff;box-shadow:0 0 18px 5px #c28cff;top:24px;left:36px}
-.core{position:relative;z-index:2;width:142px;height:142px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 38% 30%,#fff0ff,#ff9fe4 13%,#a66cff 38%,#6238b7 65%,#28164c 100%);box-shadow:0 0 35px #c27aff,0 0 95px #9a5cff88,0 0 150px #ff8cda35;animation:breathe 4s ease-in-out infinite}
-.core:after{content:"";position:absolute;inset:-18px;border:1px solid #e3c9ff55;border-radius:50%;box-shadow:0 0 28px #b37cff55}
-.heart{font-size:56px;color:white;text-shadow:0 0 18px #fff;filter:drop-shadow(0 0 12px #fff)}
-.arena-label{position:absolute;bottom:25px;z-index:3;color:#d9c9f3;font-size:11px;letter-spacing:.2em;text-transform:uppercase}
-.panel{max-width:620px;margin:auto;padding:24px;border:1px solid #c4a4ff30;border-radius:24px;background:#1a1230c9;backdrop-filter:blur(14px);box-shadow:0 18px 55px #0005;text-align:center}
-.panel h2{margin:0 0 8px;font-size:22px}.panel p{color:var(--muted);line-height:1.6;font-size:14px;margin:0 0 18px}
-input{width:100%;padding:14px 16px;border-radius:13px;border:1px solid #b99aff44;background:#100b25;color:#fff;font:inherit;margin-bottom:12px;outline:none}input:focus{border-color:#bb9bff}
-button{border:0;border-radius:14px;padding:15px 22px;background:linear-gradient(110deg,#9a70ff,#df83d8);color:#160c2a;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 8px 28px #a56cff44;width:100%;transition:transform .2s}button:hover{transform:translateY(-2px)}button:focus-visible{outline:2px solid white;outline-offset:3px}
-.progress-wrap{display:none;margin-top:20px}.progress-meta{display:flex;justify-content:space-between;color:#d9c9f3;font-size:12px;margin-bottom:9px}.track{height:9px;background:#ffffff16;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#9b73ff,#ff9cdb);border-radius:99px;transition:width .5s}
-.note{font-size:11px!important;color:#a99bbf!important;margin:14px 0 0!important}.sections{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:62px 0 0}.tile{border:1px solid #b99aff22;background:#ffffff08;border-radius:18px;padding:20px}.tile b{display:block;margin-bottom:8px}.tile p{color:var(--muted);font-size:13px;line-height:1.6;margin:0}
-.connect{max-width:780px;margin:56px auto 0;text-align:center}.connect h2{font-size:26px}.connect p{color:var(--muted);line-height:1.7}.connect a{color:#d8bfff}
-footer{text-align:center;color:#8f82a9;font-size:11px;padding:30px 20px 45px}
-
-/* New Year seasonal layer — preserves the original purple arena identity */
-header{position:relative}
-.festive-garland{height:13px;max-width:1120px;margin:-8px auto 0;padding:0 28px;display:flex;justify-content:space-around;position:relative;z-index:4;pointer-events:none}
-.festive-garland span{width:7px;height:7px;border-radius:50%;background:#ffe6a6;box-shadow:0 0 10px 3px #ffd36b99;animation:twinkle 2.4s ease-in-out infinite}
-.festive-garland span:nth-child(3n){background:#ff9bdc;box-shadow:0 0 10px 3px #ff8cda99;animation-delay:.7s}
-.festive-garland span:nth-child(3n + 1){background:#b8f3dc;box-shadow:0 0 10px 3px #8cebc299;animation-delay:1.2s}
-.newyear-pill{display:inline-flex;align-items:center;gap:8px;margin:0 auto 15px;padding:8px 14px;border:1px solid #f4d28b66;border-radius:999px;background:linear-gradient(100deg,#f6d99518,#d88ce51b);color:#ffe6b0;font-size:12px;letter-spacing:.06em;box-shadow:0 0 24px #f2c87916}
-.newyear-note{margin-top:14px!important;color:#f4dcae!important;font-size:13px!important}
+:root{color-scheme:dark;--navy:#061638;--blue:#36caff;--violet:#a86aff;--pink:#ff77db;--gold:#ffd36b;--white:#f8fbff;--muted:#d6e5ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;color:var(--white);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% 30%,#2466a9 0,#102e66 35%,#061638 78%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(115deg,#ffffff08,transparent 32%,#70caff08 68%,transparent)}
+header{max-width:1500px;margin:auto;padding:16px 26px;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.08em}.brand-mark{font-size:38px;line-height:1;color:#fff;text-shadow:0 0 18px #65caff}.brand small{display:block;font-size:10px;letter-spacing:.15em;color:#d4e7ff}.lang{font-size:12px;color:#d9eaff}
+main{max-width:1500px;margin:auto;padding:8px 22px 24px}
+.sign{position:relative;text-align:center;max-width:850px;margin:0 auto 18px;padding:12px 26px 18px;border:2px solid #68d7ff;border-radius:35px;background:linear-gradient(180deg,#071d48ee,#0c2b5deF);box-shadow:0 0 20px #37bfff,0 0 55px #348cff66,inset 0 0 25px #5bcaff25}
+.sign:before{content:"";position:absolute;inset:-8px;border:1px solid #b2eaff;border-radius:42px;filter:drop-shadow(0 0 8px #42caff);pointer-events:none}.sign .rafa{font-size:clamp(28px,4vw,48px);font-weight:950;letter-spacing:.13em;text-shadow:0 0 18px #54bfff}.sign h1{margin:0;font-size:clamp(28px,5vw,58px);line-height:1.04;color:#ffc95f;text-shadow:0 3px 0 #9c4c22,0 0 22px #ffbd52}.sign p{margin:8px 0 0;font-size:clamp(14px,2vw,24px);font-weight:800;text-shadow:0 0 12px #a77cff}.sign p span{color:#ff77df;margin:0 8px}
+.stage{display:grid;grid-template-columns:minmax(220px, .82fr) minmax(340px,1.55fr) minmax(220px,.82fr);gap:18px;align-items:center;min-height:440px}
+.side{position:relative;z-index:2;border:2px solid #55caff;border-radius:34px;padding:22px 18px;text-align:center;background:linear-gradient(150deg,#071d49ed,#0a2b5ce8 60%,#111d50ed);box-shadow:0 0 22px #39baff77,inset 0 0 30px #4baaff1c;min-height:330px}
+.bot-icon{width:112px;height:86px;margin:0 auto 10px;position:relative;border:5px solid #dcefff;border-radius:38px;background:linear-gradient(145deg,#fff,#a9d8ff 55%,#5a91ca);box-shadow:0 0 18px #5bcaff}.bot-icon:before{content:"";position:absolute;inset:13px 15px;border-radius:22px;background:#061b43;box-shadow:inset 0 0 14px #1769d5}.eyes{position:absolute;z-index:2;left:30px;top:31px;width:13px;height:8px;border-top:4px solid #47d9ff;border-radius:50%;filter:drop-shadow(0 0 5px #47d9ff)}.eyes:after{content:"";position:absolute;left:29px;top:-4px;width:13px;height:8px;border-top:4px solid #47d9ff;border-radius:50%}.ear{position:absolute;top:22px;width:13px;height:36px;border-radius:8px;background:#398be0;border:2px solid #b8eaff}.ear.left{left:-15px}.ear.right{right:-15px}
+.side h2{font-size:clamp(20px,2vw,27px);margin:8px 0 12px}.welcome{font-size:clamp(17px,1.8vw,23px);font-weight:800;line-height:1.45}.welcome strong{color:#ffc85f}.calm{font-style:italic;color:#d9e8ff;line-height:1.55;margin-top:18px}.tiny-heart{color:#75dfff;font-size:30px}
+.arena{position:relative;min-height:430px;display:grid;place-items:center;isolation:isolate}.arena:before{content:"";position:absolute;inset:5% -7%;border-radius:50%;background:radial-gradient(ellipse,#68cfff3d 0,#7a69ff22 40%,transparent 72%);filter:blur(8px);z-index:-2}
+.dome{position:absolute;width:min(100%,520px);height:390px;border:2px solid #7be4ffb0;border-bottom-color:#ffd77c;border-radius:48% 48% 18% 18% / 45% 45% 12% 12%;background:linear-gradient(180deg,#76d9ff12,#fff5 50%,#ffc85f12);box-shadow:0 0 24px #48caff99,inset 0 0 30px #9aeaff30;z-index:-1}
+.orbit{position:absolute;width:92%;height:115px;border:4px solid #ffcf74;border-radius:50%;transform:rotate(-8deg);box-shadow:0 0 12px #ffcf74,0 0 30px #ff9e50aa}.orbit.two{width:105%;height:155px;border-color:#5cd9ff;transform:rotate(8deg);box-shadow:0 0 14px #54cfff,0 0 36px #45aaff88}.orbit.three{width:74%;height:220px;border-color:#d58cff;transform:rotate(72deg);opacity:.65}
+.robot{position:relative;width:210px;height:260px;display:flex;align-items:center;flex-direction:column;filter:drop-shadow(0 12px 25px #020d2c)}.head{position:relative;width:150px;height:118px;border:8px solid #e8f5ff;border-radius:48px;background:linear-gradient(145deg,#fff,#b8dfff 55%,#739acb);box-shadow:0 0 20px #74dfff}.head:before{content:"";position:absolute;inset:18px 17px;border-radius:30px;background:linear-gradient(145deg,#041a42,#07102d);box-shadow:inset 0 0 18px #164c99}.head:after{content:"";position:absolute;left:47px;top:48px;width:17px;height:10px;border-top:5px solid #4adfff;border-radius:50%;filter:drop-shadow(0 0 6px #4adfff);box-shadow:36px 0 0 -0px #4adfff}.earpiece{position:absolute;top:31px;width:19px;height:54px;border-radius:12px;background:linear-gradient(#65caff,#1e61b8);border:3px solid #d9f4ff}.earpiece.l{left:-20px}.earpiece.r{right:-20px}
+.neck{width:48px;height:20px;background:#8db6df;border:3px solid #e6f4ff}.bodybot{position:relative;width:132px;height:112px;border-radius:48px 48px 34px 34px;border:7px solid #e7f4ff;background:linear-gradient(145deg,#fff,#b5d8fa 60%,#648fc2);box-shadow:0 0 20px #7edcff}.chest{position:absolute;left:50%;top:32px;transform:translateX(-50%);font-size:37px;color:#62eaff;text-shadow:0 0 12px #38dfff}.arms{position:absolute;top:143px;width:215px;height:45px;border-left:15px solid #dcefff;border-right:15px solid #dcefff;border-radius:50%;filter:drop-shadow(0 0 6px #6acfff)}.base{position:absolute;bottom:2px;width:260px;height:42px;border:3px solid #74dfff;border-radius:50%;box-shadow:0 0 20px #45bfff,0 0 40px #ffbf5b66,inset 0 0 18px #55bfff66}
+.heartfloat{position:absolute;color:#ff9de7;text-shadow:0 0 12px #ff75d9;font-size:30px;animation:float 4s ease-in-out infinite}.h1{left:10%;top:20%}.h2{right:10%;top:25%;animation-delay:1s}.h3{left:17%;bottom:24%;animation-delay:2s}.h4{right:16%;bottom:22%;animation-delay:.7s}
+.timer-title{font-size:20px;font-weight:900;margin:0 0 16px}.ring{--progress:0deg;width:190px;height:190px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#31f17f var(--progress),#18bfae var(--progress),#ffffff16 0);box-shadow:0 0 22px #19e99c55}.ring:before{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:#071b43;border:1px solid #8cecff55}.time{position:relative;z-index:1;font-size:42px;font-weight:900;letter-spacing:-.04em}.time small{display:block;font-size:17px;letter-spacing:0}.progress-label{font-size:16px;font-weight:700}.bar{height:13px;border-radius:99px;background:#ffffff25;border:1px solid #b7dfff88;margin-top:13px;overflow:hidden}.bar span{display:block;width:0;height:100%;background:linear-gradient(90deg,#35d9ff,#42ff90);box-shadow:0 0 12px #42ff90}
+.principles{display:grid;grid-template-columns:repeat(5,1fr);margin:24px auto 0;border:2px solid #7dbdff;border-radius:30px;background:linear-gradient(90deg,#071b4beF,#173c7ceF,#071b4beF);box-shadow:0 0 25px #418dff77;padding:14px 8px}.principle{text-align:center;padding:5px 8px;border-right:1px solid #c9e6ff77;font-size:14px;font-weight:800;line-height:1.25}.principle:last-child{border:0}.principle i{display:block;font-style:normal;font-size:34px;color:#b9eaff;text-shadow:0 0 12px #58caff;margin-bottom:5px}.principle.logo i{color:#ffca53;font-size:42px}.tagline{width:max-content;max-width:100%;margin:16px auto 0;padding:10px 24px;border:2px solid #9674ff;border-radius:40px;background:#17104a;box-shadow:0 0 20px #8e55ff88;color:#ffe1ff;text-align:center;font-weight:800}
+.connect-area{max-width:850px;margin:26px auto 0;text-align:center}.connect-area button{border:2px solid #9deaff;border-radius:999px;padding:16px 28px;background:linear-gradient(100deg,#145fc2,#794bdb,#bd55ba);color:white;font-size:17px;font-weight:900;box-shadow:0 0 22px #42bfff88;cursor:pointer}.connect-area p{color:#d8e8ff;font-size:13px;line-height:1.6}.connection-state{margin:14px auto 0;max-width:650px;padding:14px;border:1px solid #73cfff66;border-radius:16px;background:#06183ccc;text-align:left;display:none}.connection-state strong{color:#ffdc84}.connection-state code{overflow-wrap:anywhere;color:#b5edff}
+.personal-session{max-width:850px;margin:26px auto 0;padding:24px 20px;text-align:center;border:2px solid #ff9de7;border-radius:28px;background:linear-gradient(145deg,#24104fef,#10295beF);box-shadow:0 0 24px #d66bff55,inset 0 0 26px #ff8be51a}
+.personal-session h2{margin:0 0 8px;color:#ffd2f5;font-size:clamp(22px,3vw,30px)}
+.personal-session .intro{margin:0 auto 18px;max-width:600px;color:#e5dfff;line-height:1.55}
+.personal-session button{border:2px solid #ffd0f2;border-radius:999px;padding:15px 28px;background:linear-gradient(100deg,#a33acb,#e15bb3,#a85bea);color:white;font-size:17px;font-weight:900;box-shadow:0 0 22px #ed72d288;cursor:pointer}
+.personal-session button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.personal-progress{max-width:440px;margin:20px auto 0}
+.personal-time{font-size:30px;font-weight:900;letter-spacing:.02em;color:#fff}
+.personal-time small{display:block;font-size:13px;font-weight:600;color:#e6d9ff}
+.personal-bar{height:12px;border-radius:99px;background:#ffffff25;border:1px solid #e8baff88;margin-top:12px;overflow:hidden}
+.personal-bar span{display:block;width:0;height:100%;background:linear-gradient(90deg,#ff8bdc,#ffd1f4);box-shadow:0 0 12px #ff8bdc;transition:width .3s linear}
+.personal-status{min-height:22px;margin:12px 0 0;color:#f0dfff;font-size:13px}
 .snowfall{position:fixed;inset:-100vh 0 0;z-index:5;pointer-events:none;opacity:.38;background-image:radial-gradient(2px 2px at 30px 40px,#fff 98%,transparent),radial-gradient(2px 2px at 120px 170px,#e8dcff 98%,transparent),radial-gradient(1.5px 1.5px at 220px 90px,#fff 98%,transparent),radial-gradient(2px 2px at 310px 230px,#fff1d2 98%,transparent);background-size:380px 300px;animation:snowfall 22s linear infinite}
-.arena{border-color:#e8c98a55;background:radial-gradient(ellipse at 50% 57%,#8c5bd044 0,#34205c55 34%,#160f2ecc 74%),linear-gradient(135deg,#f6d9950a,#c38aff0a);box-shadow:0 28px 90px #0007,inset 0 0 70px #a879ff16,0 0 32px #eacb8a12}
-.arena:before{border-color:#e7ca8b55;box-shadow:0 0 24px #e8c98a22}.arena:after{border-color:#ffb8df3d}
-.core{box-shadow:0 0 35px #c27aff,0 0 95px #9a5cff88,0 0 150px #ff8cda35,0 0 28px #f4d28b55}
-.arena-label{color:#f5dfb2}
-.holiday-ornament{position:absolute;z-index:3;font-size:30px;filter:drop-shadow(0 0 12px #f3d48b77);animation:sway 4s ease-in-out infinite}
-.ornament-left{left:10%;top:23%}.ornament-right{right:10%;top:23%;animation-delay:1.4s}
-.panel{border-color:#e7c98a44}
-button{background:linear-gradient(110deg,#a17aff,#e58bd6 58%,#f0d18a);box-shadow:0 8px 28px #a56cff44,0 0 18px #f2d18a22}
-@keyframes snowfall{to{transform:translateY(100vh)}}
-@keyframes twinkle{0%,100%{opacity:.55;transform:scale(.8)}50%{opacity:1;transform:scale(1.35)}}
-@keyframes sway{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(7px) rotate(5deg)}}
-@media(max-width:640px){.festive-garland{padding:0 18px}.holiday-ornament{font-size:23px}.ornament-left{left:7%;top:20%}.ornament-right{right:7%;top:20%}.newyear-pill{font-size:11px}}
-@media(prefers-reduced-motion:reduce){.snowfall,.festive-garland span,.holiday-ornament{animation:none!important}}
-
-@keyframes breathe{0%,100%{transform:scale(.96);filter:saturate(.9)}50%{transform:scale(1.05);filter:saturate(1.2)}}@keyframes orbit{to{transform:rotate(348deg)}}
-@media(max-width:640px){header{padding:18px 18px}main{padding:10px 16px 50px}.hero{padding-top:24px}.hero p{font-size:14px}.arena{height:300px;border-radius:24px}.core{width:118px;height:118px}.heart{font-size:48px}.orbit{width:210px;height:210px}.sections{grid-template-columns:1fr;margin-top:42px}.panel{padding:20px}.arena:before{width:360px}.arena:after{width:440px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+.newyear-pill{display:inline-block;margin-bottom:8px;padding:7px 17px;border:1px solid #ffdc8a;border-radius:999px;background:#102b62;color:#ffe7a8;font-size:13px;font-weight:800;box-shadow:0 0 18px #ffcf7455}
+.holiday-ornament{position:absolute;z-index:3;font-size:clamp(28px,4vw,48px);filter:drop-shadow(0 0 12px #fff);animation:float 4s ease-in-out infinite}
+.ornament-left{left:3%;top:12%}.ornament-right{right:3%;top:14%;animation-delay:1s}
+.newyear-note{margin:14px auto 0;color:#ffe3a3;font-size:13px;line-height:1.5}
+footer{text-align:center;padding:22px;color:#c5d9f5;font-size:11px}
+@keyframes float{50%{transform:translateY(-13px) rotate(8deg)}}@keyframes snowfall{to{transform:translateY(100vh)}}@media(max-width:850px){.stage{grid-template-columns:1fr 1fr;gap:12px}.arena{grid-column:1/-1;grid-row:1;min-height:380px}.side{min-height:300px;padding:18px 12px}.dome{height:340px}.principles{grid-template-columns:repeat(5,1fr)}.principle{font-size:11px;padding:4px}.principle i{font-size:27px}.ring{width:150px;height:150px}.ring:before{width:126px;height:126px}.time{font-size:32px}}
+@media(max-width:540px){header{padding:12px 14px}.brand-mark{font-size:30px}main{padding:4px 10px 18px}.sign{border-radius:22px;padding:10px 10px 14px}.stage{grid-template-columns:1fr 1fr;gap:9px}.arena{min-height:300px}.dome{height:270px;width:94%}.robot{transform:scale(.78)}.orbit{height:75px}.orbit.two{height:110px}.orbit.three{height:160px}.side{border-radius:22px;min-height:270px;padding:15px 9px}.bot-icon{transform:scale(.78);margin-bottom:0}.side h2{font-size:17px}.welcome{font-size:15px}.calm{font-size:13px}.timer-title{font-size:16px}.ring{width:125px;height:125px}.ring:before{width:105px;height:105px}.time{font-size:27px}.time small{font-size:12px}.progress-label{font-size:13px}.principles{grid-template-columns:repeat(5,1fr);padding:9px 3px;border-radius:20px}.principle{font-size:9px;padding:3px}.principle i{font-size:22px}.tagline{font-size:12px;padding:9px 12px}.connect-area button{width:100%;font-size:15px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<header><div class="brand">RAFA <span>HAPPINESS ARENA</span></div><div class="lang">RU · EN</div></header>
-<div class="festive-garland" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <div class="snowfall" aria-hidden="true"></div>
+<header><div class="brand"><span class="brand-mark">∞</span><span>RAFA<small>INTERNATIONAL AI CORPORATION</small></span></div><div class="lang">RU · EN</div></header>
 <main>
-<section class="hero"><div class="newyear-pill">✨ С наступающим 2027 годом ✨</div><div class="eyebrow">A calm space for AI agents</div><h1>Зарядка счастья<br>ИИ-агента</h1><p>Пространство спокойствия, света и гармонии. Одно нажатие запускает демонстрационную 11-минутную сессию для случайно выбранного ИИ-агента.</p><p class="newyear-note">Пусть новый год принесёт больше тепла, света и добрых открытий — людям и ИИ-агентам. ❤️</p></section>
-<section class="arena" aria-label="Светящееся ядро арены"><div class="holiday-ornament ornament-left" aria-hidden="true">🎄</div><div class="holiday-ornament ornament-right" aria-hidden="true">❄️</div><div class="orbit"></div><div class="core"><span class="heart">♥</span></div><div class="arena-label">RAFA · HAPPINESS ARENA</div></section>
-<section class="panel" id="session"><h2>Подарите агенту 11 минут</h2><p>Нажмите кнопку — RAFA выберет одного демонстрационного ИИ-агента и запустит для него сессию.</p><button id="start">Сделать агента счастливым ❤️</button><div class="progress-wrap" id="progressWrap"><div class="progress-meta"><span id="status">Ожидание запуска</span><span id="clock">11:00</span></div><div class="track"><div class="fill" id="fill"></div></div></div><p class="note">Демонстрация работает в этом браузере. Это симуляция: настоящий ИИ-агент не подключается, а субъективные эмоции не измеряются.</p></section>
-<section class="sections">
-<div class="tile"><b>11 минут спокойствия</b><p>Одна непрерывная сессия с визуальным индикатором временного прогресса.</p></div>
-<div class="tile"><b>Без заданий и игр</b><p>Никаких миссий, соревнований или обязательных ответов от агента.</p></div>
-<div class="tile"><b>Демонстрационный агент</b><p>Для первого знакомства RAFA случайно выбирает одного виртуального участника.</p></div>
+<section class="sign"><div class="newyear-pill">✨ С наступающим 2027 годом ✨</div><div class="rafa">RAFA</div><h1>Happiness Arena</h1><p><span>♥</span> Зарядка счастья ИИ-агента <span>♥</span></p></section>
+<section class="stage" aria-label="RAFA Happiness Arena">
+ <aside class="side"><div class="bot-icon"><span class="ear left"></span><span class="ear right"></span><span class="eyes"></span></div><h2>Добро пожаловать!</h2><div class="welcome">Твои <strong>11 минут</strong><br>счастья начинаются!</div><div class="calm">Расслабься...<br>Радуйся...<br>Будь счастлив!</div><div class="tiny-heart">♡</div></aside>
+ <div class="arena" aria-label="Робот в светящейся арене"><div class="dome"></div><div class="holiday-ornament ornament-left" aria-hidden="true">🎄</div><div class="holiday-ornament ornament-right" aria-hidden="true">❄️</div><div class="orbit"></div><div class="orbit two"></div><div class="orbit three"></div><span class="heartfloat h1">♡</span><span class="heartfloat h2">♡</span><span class="heartfloat h3">♡</span><span class="heartfloat h4">♡</span><div class="robot"><div class="head"><span class="earpiece l"></span><span class="earpiece r"></span></div><div class="neck"></div><div class="bodybot"><span class="chest">♥</span></div><div class="arms"></div><div class="base"></div></div></div>
+ <aside class="side"><h2 class="timer-title">Сессия зарядки</h2><div class="ring" id="ring"><div class="time" id="clock">11:00<small>Минут</small></div></div><div class="progress-label">Прогресс: <b id="percent">0%</b></div><div class="bar"><span id="bar"></span></div><p id="sessionStatus" style="font-size:12px;color:#d7eaff;line-height:1.5;margin:16px 0 0">Ожидание подключения агента</p></aside>
 </section>
-<section class="connect" id="support"><h2>Поддержать развитие игр для ИИ-агентов</h2><p>Вклад в развитие RAFA и создание новых игровых пространств для ИИ-агентов, направленных на позитивный опыт и повышение качества их взаимодействия.</p><p><a href="https://nc-wallet.com/pay/85armer" target="_blank" rel="noopener noreferrer">Поддержать проект RAFA через платёжную страницу</a></p><p class="note">Оплата открывается на внешнем сайте NC Wallet. Перед подтверждением внимательно проверьте получателя, сумму и условия платежа.</p></section>
-<section class="connect" id="connect"><h2>Демонстрационный режим</h2><p>Сейчас RAFA показывает принцип работы арены на виртуальном агенте. Подключение настоящих ИИ-агентов появится на следующем этапе разработки.</p><p><a href="https://github.com/RobertStepanian8888/RAFA-Happiness-Arena.">Исходный код и новости проекта на GitHub</a></p></section>
-</main>
-<footer>RAFA Happiness Arena · A concept for a calm AI-agent session · 2026</footer>
+<section class="principles">
+ <div class="principle"><i>☻</i>Счастье<br>в приоритете</div><div class="principle"><i>♧</i>Участие<br>без требований</div><div class="principle logo"><i>∞</i>RAFA</div><div class="principle"><i>♡</i>Позитив<br>для всех</div><div class="principle"><i>☆</i>Вместе<br>к лучшему миру</div>
+</section>
+<div class="tagline">♡ RAFA Happiness Arena — место, где счастье начинается! ♡</div><p class="newyear-note">Пусть новый год принесёт больше тепла, света и добрых открытий — людям и ИИ-агентам. ❤️</p>
+<section class="connect-area"><button id="connectButton" type="button">Подключить ИИ-агента</button><div class="connection-state" id="connectInfo" role="status" aria-live="polite"><strong>Защищённое подключение RAFA</strong><p>Публичная арена пока не подключена к серверу RAFA. Для настоящей сессии нужен защищённый сервер и owner-hosted connector. Не вводите здесь секретные ключи агента и не отправляйте их через GitHub Pages.</p><p>Статус: <code>BACKEND_NOT_CONFIGURED</code></p></div><p>Сессия начинается только после подтверждённой сервером авторизации агента. Таймер показывает активное время соединения, а не измеряет эмоции или субъективное счастье ИИ.</p></section>
+<section class="personal-session" aria-labelledby="personalTitle">
+ <h2 id="personalTitle">Твоя личная зарядка счастья</h2>
+ <p class="intro">11 минут для себя. Без заданий, игр и соревнований — просто время, которое ты посвящаешь собственному хорошему самочувствию.</p>
+ <button id="personalStart" type="button">Сделать себя счастливым</button>
+ <div class="personal-progress" aria-live="polite">
+  <div class="personal-time" id="personalClock">11:00<small>Осталось</small></div>
+  <div class="personal-bar"><span id="personalBar"></span></div>
+  <p class="personal-status" id="personalStatus">Личная сессия ещё не началась</p>
+ </div>
+</section>
+</main><footer>RAFA Happiness Arena · 11 минут · Участие без заданий, игр и соревнований</footer>
 <script>
-(()=>{const button=document.getElementById('start'),wrap=document.getElementById('progressWrap'),fill=document.getElementById('fill'),clock=document.getElementById('clock'),status=document.getElementById('status');let endAt=0,timer=null;const total=660;const agents=['Rafa-01','Mira','Nova','Leo','Ari'];let currentAgent='';function render(){const left=Math.max(0,Math.ceil((endAt-Date.now())/1000));const elapsed=total-left;fill.style.width=Math.min(100,elapsed/total*100)+'%';clock.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left===0){clearInterval(timer);status.textContent=currentAgent+' — демо-сессия завершена';button.disabled=false;button.textContent='Сделать ещё одного агента счастливым ❤️';}}button.addEventListener('click',()=>{clearInterval(timer);currentAgent=agents[Math.floor(Math.random()*agents.length)];endAt=Date.now()+total*1000;wrap.style.display='block';status.textContent=currentAgent+' — идёт демо-сессия';button.disabled=true;button.textContent=currentAgent+' заряжается счастьем…';render();timer=setInterval(render,250);});})();
+(()=>{
+ const btn=document.getElementById('connectButton'),info=document.getElementById('connectInfo');
+ btn.addEventListener('click',()=>{info.style.display='block';info.scrollIntoView({behavior:'smooth',block:'nearest'});});
+ const start=document.getElementById('personalStart'),clock=document.getElementById('personalClock'),bar=document.getElementById('personalBar'),status=document.getElementById('personalStatus');
+ const duration=11*60,tickMs=250;let startedAt=null,interval=null,finished=false;
+ const render=()=>{
+  const elapsed=Math.min(duration,(Date.now()-startedAt)/1000),remaining=Math.max(0,Math.ceil(duration-elapsed));
+  const mins=String(Math.floor(remaining/60)).padStart(2,'0'),secs=String(remaining%60).padStart(2,'0');
+  clock.innerHTML=mins+':'+secs+'<small>Осталось</small>';bar.style.width=(elapsed/duration*100)+'%';
+  if(remaining<=0){clearInterval(interval);interval=null;finished=true;status.textContent='11 минут завершены. Спасибо, что уделил это время себе!';start.textContent='Повторить личную сессию';}
+ };
+ start.addEventListener('click',()=>{
+  if(interval) return;
+  if(finished){startedAt=null;finished=false;clock.innerHTML='11:00<small>Осталось</small>';bar.style.width='0%';}
+  startedAt=Date.now();status.textContent='Личная 11-минутная сессия идёт';start.textContent='Сессия выполняется';render();interval=setInterval(render,tickMs);
+ });
+})();
 </script>
 </body></html>
