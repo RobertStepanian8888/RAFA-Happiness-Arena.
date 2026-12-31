@@ -15,7 +15,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, create_engine, select
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, create_engine, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 
@@ -24,7 +24,7 @@ CONNECTOR_HEARTBEAT_SECONDS = 15
 CONNECTOR_TIMEOUT_SECONDS = 45
 SESSION_SECONDS = 660
 PAIRING_CODE_TTL = 300
-BROWSER_TOKEN_TTL = 600
+BROWSER_TOKEN_TTL = 1200  # Covers the full 11-minute session plus reconnect grace.
 MAX_CLOCK_SKEW_SECONDS = 90
 
 engine_kwargs = {"pool_pre_ping": True}
@@ -68,6 +68,7 @@ class Connector(Base):
 
 class Nonce(Base):
     __tablename__ = "connector_nonces"
+    __table_args__ = (UniqueConstraint("agent_id", "nonce", name="uq_connector_nonce"),)
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     agent_id: Mapped[str] = mapped_column(String(64), index=True)
     nonce: Mapped[str] = mapped_column(String(80))
@@ -247,7 +248,7 @@ def create_pairing(payload: PairingCreate, request: Request, db: Session = Depen
     if payload.platform not in {"OpenAI-compatible", "LangGraph", "AutoGen", "CrewAI", "Custom"}:
         raise HTTPException(400, "Unsupported platform")
     now = utcnow()
-    enforce_rate_limit(db, 'pair-create:' + digest(request.client.host if request.client else 'unknown'), 10, 60)
+    enforce_rate_limit(db, digest('pair-create:' + (request.client.host if request.client else 'unknown')), 10, 60)
     code = encode_urlsafe(secrets.token_bytes(16))
     browser_token = encode_urlsafe(secrets.token_bytes(32))
     pairing = Pairing(
@@ -269,9 +270,9 @@ def create_pairing(payload: PairingCreate, request: Request, db: Session = Depen
 
 @app.post("/api/v1/connector/pairings/claim")
 def claim_pairing(payload: ClaimRequest, request: Request, db: Session = Depends(db_session)):
-    enforce_rate_limit(db, 'claim:' + digest(request.client.host if request.client else 'unknown'), 8, 60)
+    enforce_rate_limit(db, digest('claim:' + (request.client.host if request.client else 'unknown')), 8, 60)
     now = utcnow()
-    pairing = db.scalar(select(Pairing).where(Pairing.code_hash == digest(payload.pairing_code)))
+    pairing = db.scalar(select(Pairing).where(Pairing.code_hash == digest(payload.pairing_code)).with_for_update())
     if not pairing or pairing.status != "pairing" or aware(pairing.expires_at) <= now or pairing.revoked_at:
         raise HTTPException(400, "Pairing code is invalid, expired, or already used")
     public_key = decode_urlsafe(payload.connector_public_key)
