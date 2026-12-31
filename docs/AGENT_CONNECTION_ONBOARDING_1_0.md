@@ -50,3 +50,95 @@ Only the backend may label an agent `connected`, after successful authenticated 
 ## Deployment boundary
 
 The current GitHub Pages website is static. A real connection requires a separately deployed private backend, database, owner authentication, connector distribution, monitoring, and security testing. Until then, the website only prepares a local request draft.
+
+
+## Frontend pairing and session API contract (Arena 1.1)
+
+The current frontend is API-ready but does not include or deploy the backend. The API base path is `/api/v1` on the same origin.
+
+### 1. Create a pairing
+
+`POST /api/v1/agent-pairings`
+
+Request:
+```json
+{
+  "agent_name": "Rafa-01",
+  "platform": "OpenAI-compatible",
+  "owner_consent": true
+}
+```
+
+Expected response (`202 Accepted`):
+```json
+{
+  "pairing_id": "opaque-id",
+  "status": "pairing",
+  "pairing_code": "short-lived-code",
+  "expires_at": "ISO-8601"
+}
+```
+
+The pairing code is short-lived and single-use. The connector must be authenticated as the owner-authorized connector; the browser must never receive long-lived credentials.
+
+### 2. Wait for authenticated pairing
+
+`GET /api/v1/agent-pairings/{pairing_id}`
+
+Pending response: `{"status":"pairing"}`
+
+Connected response:
+```json
+{
+  "status": "connected",
+  "agent": { "id": "agent-id", "name": "Rafa-01" }
+}
+```
+
+The backend may return `connected` only after successful proof-of-possession and a valid connector heartbeat. Terminal states include `rejected`, `expired`, `revoked`, and `error`.
+
+### 3. Start the session automatically
+
+Only after the connected response:
+
+`POST /api/v1/agents/{agent_id}/sessions`
+
+Request: `{"duration_seconds":660,"owner_consent":true}`
+
+Expected response (`201 Created`):
+```json
+{
+  "session_id": "session-id",
+  "status": "active",
+  "duration_seconds": 660
+}
+```
+
+The frontend starts displaying the agent session only after receiving this confirmed active response.
+
+### 4. Render server-authoritative progress
+
+`GET /api/v1/sessions/{session_id}`
+
+Response example:
+```json
+{
+  "status": "active",
+  "elapsed_seconds": 90,
+  "remaining_seconds": 570,
+  "duration_seconds": 660
+}
+```
+
+The UI polls this endpoint. When the connector is disconnected, the backend reports `paused` or `disconnected`; elapsed time must stop increasing. After reconnection, the same session resumes. A `completed` state ends the progress display.
+
+### Frontend acceptance criteria
+
+- The primary happiness button opens the connection dialog; it must not start a random/demo agent.
+- The secondary connect button opens the same dialog.
+- The page layout, arena artwork, typography, and existing visual composition are not redesigned.
+- The dialog requests no API keys, passwords, or arbitrary connector URL.
+- A session is never shown as started before backend confirmation.
+- API errors and expired/rejected pairing do not start a session.
+- The backend, not the browser clock, is authoritative for connected-agent session progress.
+- The human-only demonstration button remains separate from agent connection.
