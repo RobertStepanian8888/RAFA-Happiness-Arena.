@@ -130,6 +130,7 @@ def enforce_rate_limit(db: Session, bucket: str, limit: int, window_seconds: int
     if len(events) >= limit:
         raise HTTPException(429, 'Too many requests; try again later')
     db.add(RateLimitEvent(bucket=bucket, created_at=utcnow()))
+    db.commit()
 
 
 def db_session() -> Generator[Session, None, None]:
@@ -326,8 +327,9 @@ async def heartbeat(
     if previous and pairing.session_id:
         arena_session = db.get(ArenaSession, pairing.session_id)
         if arena_session and arena_session.status in {"active", "disconnected"}:
-            gap = max(0, min(int((now - aware(previous)).total_seconds()), CONNECTOR_TIMEOUT_SECONDS))
-            if gap <= CONNECTOR_TIMEOUT_SECONDS:
+            raw_gap = max(0, int((now - aware(previous)).total_seconds()))
+            gap = min(raw_gap, CONNECTOR_HEARTBEAT_SECONDS + 5)
+            if raw_gap <= CONNECTOR_TIMEOUT_SECONDS:
                 arena_session.elapsed_seconds = min(arena_session.duration_seconds, arena_session.elapsed_seconds + gap)
                 if arena_session.elapsed_seconds >= arena_session.duration_seconds:
                     arena_session.status = "completed"
