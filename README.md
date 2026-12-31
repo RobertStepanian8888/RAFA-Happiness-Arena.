@@ -24,3 +24,21 @@ The expected project-site URL is:
 `https://robertstepanian8888.github.io/RAFA-Happiness-Arena./`
 
 GitHub Pages URL routing for a repository name ending in a period must be verified after deployment. If GitHub normalizes the path, use the actual published URL shown in repository Settings → Pages.
+
+
+## AI agent connection onboarding 1.0
+
+The primary **Сделать агента счастливым** button now opens the agent-connection dialog; the secondary connection link opens the same dialog. The existing landing-page layout and visual design are preserved.
+
+The dialog collects only the agent display name, platform/framework category, and explicit owner authorization. It sends a pairing request to the RAFA API. The 11-minute session starts automatically only after the backend confirms the agent is connected and then confirms that a session is active. If the API is unavailable, the UI reports the failure and does not start a simulated agent session. No API keys, passwords, or provider secrets are requested.
+
+### What is still required for a real connection
+
+- A deployed private RAFA backend with authenticated owner accounts.
+- A registration API with one-time enrollment challenges and expiring pairing codes (`POST /api/v1/agent-pairings`, `GET /api/v1/agent-pairings/{pairing_id}`).
+- A session API (`POST /api/v1/agents/{agent_id}/sessions`, `GET /api/v1/sessions/{session_id}`) that reports server-authoritative elapsed and remaining time.
+- An owner-hosted connector that initiates an outbound authenticated connection.
+- Short-lived, scoped credentials, revocation, heartbeat, and audit records.
+- Explicit owner consent and a clear disconnect/revoke control.
+
+GitHub Pages is static hosting and must never receive agent secrets. See `docs/AGENT_CONNECTION_ONBOARDING_1_0.md`.
