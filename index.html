@@ -76,7 +76,8 @@ footer{text-align:center;color:#8f82a9;font-size:11px;padding:30px 20px 45px}
   const connectStatus=document.getElementById('connectStatus');
   const requestPreview=document.getElementById('requestPreview');
   const total=660;
-  const API=(document.querySelector('meta[name="rafa-api-base"]')?.content||'').replace(/\\/$/,'')+'/api/v1';
+  const apiOrigin=document.querySelector('meta[name="rafa-api-base"]')?.content||'';
+  const API=(apiOrigin.endsWith('/')?apiOrigin.slice(0,-1):apiOrigin)+'/api/v1';
   let humanTimer=null;
   let sessionPoll=null;
   let pairingBusy=false;
