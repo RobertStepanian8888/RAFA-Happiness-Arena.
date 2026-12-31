@@ -129,7 +129,7 @@ footer{text-align:center;color:#8f82a9;font-size:11px;padding:30px 20px 45px}
         const elapsed=Number(s.elapsed_seconds)||0;
         const remaining=Number(s.remaining_seconds ?? (total-elapsed));
         if(s.status==='completed'||elapsed>=total){
-          stopped=true;clearInterval(sessionPoll);
+          stopped=true;clearInterval(sessionPoll);sessionPoll=null;
           setProgress(total,0,'11-минутная сессия завершена ❤️');
           agentButton.disabled=false;humanButton.disabled=false;
           agentButton.textContent='Сделать агента счастливым ❤️';
@@ -144,8 +144,8 @@ footer{text-align:center;color:#8f82a9;font-size:11px;padding:30px 20px 45px}
         setProgress(0,total,'Нет связи с RAFA. Ожидание восстановления соединения…');
       }
     }
-    await refresh();
     sessionPoll=setInterval(refresh,2000);
+    await refresh();
   }
   async function pairAndStart(agentName,platform){
     const pairing=await api('/agent-pairings',{
