@@ -387,7 +387,7 @@ def create_session(
     connector = db.get(Connector, agent_id)
     if not connector or connector.revoked or not connector.last_heartbeat:
         raise HTTPException(409, "Connector heartbeat not confirmed")
-    if (utcnow() - connector.last_heartbeat).total_seconds() > CONNECTOR_TIMEOUT_SECONDS:
+    if (utcnow() - aware(connector.last_heartbeat)).total_seconds() > CONNECTOR_TIMEOUT_SECONDS:
         raise HTTPException(409, "Connector is disconnected")
     if pairing.session_id:
         raise HTTPException(409, "Only one session is allowed per pairing")
@@ -419,7 +419,7 @@ def get_session(
         raise HTTPException(404, "Session not found")
     connector = db.get(Connector, arena_session.agent_id)
     if arena_session.status == "active" and connector and connector.last_heartbeat:
-        if (utcnow() - connector.last_heartbeat).total_seconds() > CONNECTOR_TIMEOUT_SECONDS:
+        if (utcnow() - aware(connector.last_heartbeat)).total_seconds() > CONNECTOR_TIMEOUT_SECONDS:
             arena_session.status = "disconnected"
             db.commit()
     return {
