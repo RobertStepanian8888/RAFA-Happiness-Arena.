@@ -190,3 +190,8 @@ The frontend must be updated to hold the returned pairing access token in memory
 ## Implementation status (MVP branch)
 
 The repository now contains an initial FastAPI API implementation under `backend/`, a SQLAlchemy schema and Alembic baseline migration, a container definition, and API tests/workflow. The frontend stores the returned pairing token in page memory and sends it as a bearer token. This code is not deployed; production use remains blocked on review, a deployed PostgreSQL-backed service, a connector package, and end-to-end verification.
+
+
+## Connector MVP boundary
+
+The first owner-hosted CLI in `backend/connector.py` is a heartbeat-only connector identity. It creates an Ed25519 key locally, claims the one-time code, signs heartbeats, and supports a local emergency-stop/revocation command. It does not inspect or prove the internal runtime state of a particular model/framework. A platform-specific adapter is a separate milestone; until then, report this as a verified connector connection, not proof that an AI model is actively processing or experiencing anything.
