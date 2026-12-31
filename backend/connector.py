@@ -84,7 +84,6 @@ def pair(args) -> None:
             "pairing_code": code,
             "connector_public_key": b64(public_bytes),
             "connector_version": "0.1.0",
-            "platform": args.platform,
         },
         timeout=15,
     )
@@ -166,7 +165,6 @@ def main() -> None:
     sub = parser.add_subparsers(dest="command", required=True)
     p_pair = sub.add_parser("pair", help="Claim a one-time pairing code and generate a local key")
     p_pair.add_argument("--api-url", required=True, help="RAFA API origin, e.g. https://api.example.com")
-    p_pair.add_argument("--platform", default="Custom")
     p_pair.add_argument("--config")
     p_pair.set_defaults(func=pair)
     p_run = sub.add_parser("run", help="Send signed heartbeats until stopped")
