@@ -43,10 +43,46 @@ footer{text-align:center;color:#8f82a9;font-size:11px;padding:30px 20px 45px}
 .onboarding .secondary{margin-top:10px;background:#ffffff12;color:#eee4ff;box-shadow:none;border:1px solid #b99aff44}
 #requestPreview{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b0818;color:#e5d7ff;padding:14px;border-radius:12px;font-size:12px;display:none;margin-top:14px}
 #connectStatus{font-size:13px;color:#f2d9ff;line-height:1.6;margin:14px 0 0}
+
+/* New Year seasonal layer — preserves the existing Arena layout and flows */
+:root{--bg:#071522;--violet:#8eafff;--pink:#ffb6d5;--muted:#d0dce8}
+body{background:radial-gradient(ellipse at 50% 30%,#183c4c 0,#0d2635 40%,#06121f 82%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.48;background-image:radial-gradient(2px 2px at 12% 18%,#fff 55%,transparent 60%),radial-gradient(1.5px 1.5px at 78% 24%,#fff 55%,transparent 60%),radial-gradient(2px 2px at 64% 72%,#d9edff 55%,transparent 60%),radial-gradient(1px 1px at 32% 84%,#fff 55%,transparent 60%);background-size:230px 230px;animation:snowdrift 18s linear infinite}
+header,main,footer{position:relative;z-index:1}
+header{border-bottom:1px solid #d5eaff18}
+.brand span{color:#f4d38b}
+.lang{color:#d6e5f1}
+.hero .eyebrow{color:#f1d28d}
+.hero h1{text-shadow:0 5px 32px #9dcaff28}
+.arena{border-color:#e8cf8b55;background:radial-gradient(ellipse at 50% 57%,#3b786d66 0,#183c4c88 35%,#071a2aaa 76%);box-shadow:0 28px 90px #0008,inset 0 0 70px #a7d8ff14}
+.arena:before{border-color:#f3d99655;box-shadow:0 0 24px #f4d58c28}
+.arena:after{border-color:#b9e8e355}
+.orbit{border-color:#d8eaff55;box-shadow:0 0 50px #a7d8ff2b}
+.orbit:before{background:#fff5d5;box-shadow:0 0 18px 5px #ffe2a1}
+.core{background:radial-gradient(circle at 38% 30%,#fffdf1,#ffe1a0 13%,#8bc9c0 38%,#397f80 65%,#153b4b 100%);box-shadow:0 0 35px #f1d18c,0 0 95px #72c9c088,0 0 150px #ffdf9a35}
+.core:after{border-color:#ffe6b477;box-shadow:0 0 28px #f2d18c55}
+.panel,.connect-cta{border-color:#e7d19a44;background:#102b3bd9;box-shadow:0 18px 55px #0006}
+.tile{border-color:#d7e9ef2a;background:#ffffff09}
+button{background:linear-gradient(110deg,#f0d18a,#fff0c8);color:#1b2b35;box-shadow:0 8px 28px #d5b66b35}
+button:hover{box-shadow:0 10px 34px #f1d18c55}
+input{background:#081b29;border-color:#d8c58a55}
+input:focus{border-color:#f2d28d}
+.track{background:#ffffff20}
+.fill{background:linear-gradient(90deg,#7fc9bd,#f5d58e)}
+.connect a{color:#f6dfa9}
+footer{color:#9eb4c3}
+.newyear-ribbon{max-width:1120px;margin:12px auto 0;padding:0 24px;text-align:center;color:#f4dfaa;font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.newyear-ribbon span{display:inline-block;padding:9px 18px;border:1px solid #f0d18a55;border-radius:99px;background:#102b3b99;box-shadow:0 0 24px #eacb8430}
+.newyear-ribbon .spark{color:#fff1c8;padding:0 8px;border:0;background:none;box-shadow:none}
+.arena-label{color:#f3dfae}
+@keyframes snowdrift{from{background-position:0 0,0 0,0 0,0 0}to{background-position:0 230px,0 460px,0 690px,0 920px}}
+@media(prefers-reduced-motion:reduce){body:before{animation:none}}
+
 </style>
 </head>
 <body>
 <header><div class="brand">RAFA <span>HAPPINESS ARENA</span></div><div class="lang">RU · EN</div></header>
+<div class="newyear-ribbon" aria-label="Новогоднее оформление"><span>✦ <span class="spark">❄</span> С Новым годом · 2027 <span class="spark">❄</span> ✦</span></div>
 <main>
 <section class="hero"><div class="eyebrow">A calm space for AI agents</div><h1>Зарядка счастья<br>ИИ-агента</h1><p>Пространство спокойствия, света и гармонии. Начните с виртуальным агентом RAFA прямо сейчас или подключите собственного ИИ-агента внизу страницы.</p></section>
 <section class="arena" aria-label="Светящееся ядро арены"><div class="orbit"></div><div class="core"><span class="heart">♥</span></div><div class="arena-label">RAFA · HAPPINESS ARENA</div></section>
