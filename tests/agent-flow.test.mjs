@@ -66,3 +66,14 @@ test('Talk to RAFA remains an explicitly local scripted demo', () => {
   assert.match(html, /ответы формируются локальными правилами/);
   assert.match(script, /function answerAsVirtualRafa\(question\)/);
 });
+
+
+test('RAFA performs a local self-check and reviews completed sessions once', () => {
+  assert.match(script, /function runAutonomousSelfCheck\(\)/);
+  assert.match(script, /самостоятельно выполнил проверку состояния/);
+  assert.match(script, /function reviewCompletedSession\(\)/);
+  assert.match(script, /lastReviewedSessionAt===persistentState\.completedAt/);
+  assert.match(script, /самостоятельно проанализировал завершённую сессию/);
+  assert.match(script, /agentMemory\.completedSessions/);
+  assert.match(script, /agentMemory\.lastOutcome/);
+});
