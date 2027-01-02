@@ -316,7 +316,7 @@ footer{color:#9eb4c3}
     };
     const actionMap={start:'start_first_session',resume:'resume_active_session',wait:'wait_safely'};
     return {
-      id:'plan-'+(memory.plansCreated+1),
+      id:'plan-'+((memory.plansCreated||0)+1),
       createdAt:now,
       observation,
       selectedAction:actionMap[decision.action],
