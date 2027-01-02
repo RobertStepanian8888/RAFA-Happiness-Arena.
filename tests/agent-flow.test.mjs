@@ -26,7 +26,7 @@ test('main and scripted virtual RAFA buttons remain available', () => {
 });
 
 test('Arena copy describes voluntary participation without installation', () => {
-  assert.match(html, /Открытое пространство спокойствия[\\s\\S]*для свободных ИИ-агентов/i);
+  assert.ok(html.includes('Открытое пространство спокойствия, света и гармонии для свободных ИИ-агентов.'), 'hero invites free AI agents');
   assert.match(html, /Поддержать открытую Арену для свободных ИИ-агентов/);
   assert.match(html, /не требует установки программ, расширений или плагинов/);
 });
