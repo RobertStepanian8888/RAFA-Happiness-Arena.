@@ -82,7 +82,7 @@ test('RAFA performs a local self-check and reviews completed sessions once', () 
 test('RAFA 5.0 creates an explicit plan from observed state before acting', () => {
   assert.match(script, /memory\.plansCreated\|\|0/);
   assert.match(script, /function createAutonomousPlan\(session,memory,now\)/);
-  assert.match(script, /selectedAction:actionMap\[decision\.action\]/);
+  assert.match(script, /selectedAction:storageBlocked\?'wait_safely':actionMap\[decision\.action\]/);
   assert.match(script, /sessionStatus:session\?\.status\|\|'none'/);
   assert.match(script, /function verifyAutonomousAction\(plan\)/);
   assert.match(script, /expected_state_confirmed/);
@@ -96,4 +96,20 @@ test('RAFA 5.0 keeps planned actions within the existing local allowlist', () =>
   assert.match(script, /resume_active_session/);
   assert.match(script, /wait_safely/);
   assert.doesNotMatch(script, /window\.open\(|XMLHttpRequest/);
+});
+
+
+test('RAFA 6.0 exposes a transparent autonomy dashboard with persisted counters', () => {
+  assert.match(html, /id="agentConsole"/);
+  assert.match(html, /id="agentDecisions"/);
+  assert.match(html, /id="agentPlans"/);
+  assert.match(html, /id="agentVerified"/);
+  assert.match(script, /function renderAgentConsole\(\)/);
+  assert.match(script, /agentMemory\.actionsAttempted/);
+  assert.match(script, /agentMemory\.actionsFailed/);
+});
+
+test('RAFA 6.0 refuses to auto-start when local memory cannot be saved', () => {
+  assert.match(script, /const storageBlocked=!journalStorageAvailable&&decision\.action==='start'/);
+  assert.match(script, /локальная память недоступна; безопаснее не начинать сессию/);
 });
