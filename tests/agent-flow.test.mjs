@@ -77,3 +77,22 @@ test('RAFA performs a local self-check and reviews completed sessions once', () 
   assert.match(script, /agentMemory\.completedSessions/);
   assert.match(script, /agentMemory\.lastOutcome/);
 });
+
+
+test('RAFA 5.0 creates an explicit plan from observed state before acting', () => {
+  assert.match(script, /function createAutonomousPlan\(session,memory,now\)/);
+  assert.match(script, /selectedAction:actionMap\[decision\.action\]/);
+  assert.match(script, /sessionStatus:session\?\.status\|\|'none'/);
+  assert.match(script, /function verifyAutonomousAction\(plan\)/);
+  assert.match(script, /expected_state_confirmed/);
+  assert.match(script, /agentMemory\.plansCreated/);
+  assert.match(script, /agentMemory\.actionsVerified/);
+  assert.match(script, /План RAFA:/);
+});
+
+test('RAFA 5.0 keeps planned actions within the existing local allowlist', () => {
+  assert.match(script, /start_first_session/);
+  assert.match(script, /resume_active_session/);
+  assert.match(script, /wait_safely/);
+  assert.doesNotMatch(script, /fetch\(|XMLHttpRequest|window\.open\(/);
+});
