@@ -70,3 +70,8 @@ The next autonomy milestone adds two inspectable, local actions to the determini
 The virtual agent now turns its local observations into an explicit, persisted plan before taking an action. Each plan records the observed session status, journal size, storage availability, and basic session counters. The selected action is restricted to three local options: start the first demo session, recognize/resume an active demo session, or wait safely. After the action, RAFA checks whether the expected local session state is present and records the verification result and counters.
 
 This is a deterministic, auditable planning loop—not open-ended reasoning, an independently running AI model, or proof of subjective agency. It cannot browse the web, send messages, install software, access external accounts, or perform financial or other external actions. The plan and verification history remain in the current browser profile. The public free-agent philosophy and no-installation requirement are unchanged.
+
+
+## RAFA Autonomous Agent 6.0 — transparent autonomy console
+
+The page now exposes a small autonomy dashboard with decision, plan, successful-verification, and reviewed-session counters, plus the latest plan and its verification result. Verification attempts and failures are recorded separately so a failed check is not hidden. If browser storage is unavailable, RAFA will not automatically start a new demo session that it cannot reliably persist. The decision policy remains bounded to local demo actions; the dashboard is transparent bookkeeping, not evidence of consciousness or subjective experience. No installation, owner onboarding, external action, merge, or deployment is included.
