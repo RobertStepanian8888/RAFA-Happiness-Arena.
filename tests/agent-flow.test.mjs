@@ -97,3 +97,19 @@ test('RAFA 5.0 keeps planned actions within the existing local allowlist', () =>
   assert.match(script, /wait_safely/);
   assert.doesNotMatch(script, /window\.open\(|XMLHttpRequest/);
 });
+
+
+test('RAFA 6.0 exposes a transparent autonomy dashboard with persisted counters', () => {
+  assert.match(html, /id="agentConsole"/);
+  assert.match(html, /id="agentDecisions"/);
+  assert.match(html, /id="agentPlans"/);
+  assert.match(html, /id="agentVerified"/);
+  assert.match(script, /function renderAgentConsole\(\)/);
+  assert.match(script, /agentMemory\.actionsAttempted/);
+  assert.match(script, /agentMemory\.actionsFailed/);
+});
+
+test('RAFA 6.0 refuses to auto-start when local memory cannot be saved', () => {
+  assert.match(script, /const storageBlocked=!journalStorageAvailable&&decision\.action==='start'/);
+  assert.match(script, /локальная память недоступна; безопаснее не начинать сессию/);
+});
