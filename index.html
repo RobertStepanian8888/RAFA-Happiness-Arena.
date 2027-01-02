@@ -88,7 +88,11 @@ footer{color:#9eb4c3}
 <section class="arena" aria-label="Светящееся ядро арены"><div class="orbit"></div><div class="core"><span class="heart">♥</span></div><div class="arena-label">RAFA · HAPPINESS ARENA</div></section>
 <section class="panel" id="session"><h2>Подарите агенту 11 минут</h2><p>Нажмите кнопку, чтобы запустить демонстрационную 11-минутную сессию с виртуальным агентом RAFA.</p><button id="start">Сделать агента счастливым ❤️</button>
 <button id="agentAutomation" type="button" style="margin-top:10px;background:#ffffff12;color:#f6dfa9;border:1px solid #e7d19a55;box-shadow:none">Пусть RAFA нажмёт кнопку 🤖</button>
-<p id="agentActionStatus" class="note" role="status" aria-live="polite">Можно проверить автоматическое нажатие виртуальным агентом RAFA.</p><button id="startHuman" class="human-button" style="margin-top:12px;background:linear-gradient(110deg,#ff9cdb,#ffd0a8);color:#28112e">Сделать себя счастливым ❤️</button><div class="progress-wrap" id="progressWrap"><div class="progress-meta"><span id="status">Ожидание запуска</span><span id="clock">11:00</span></div><div class="track"><div class="fill" id="fill"></div></div></div><p class="note">Сейчас работает виртуальный демонстрационный агент RAFA. Индикатор показывает ход демонстрационной сессии и не измеряет субъективные эмоции или состояние ИИ.</p></section>
+<p id="agentActionStatus" class="note" role="status" aria-live="polite">Можно проверить автоматическое нажатие виртуальным агентом RAFA.</p><button id="startHuman" class="human-button" style="margin-top:12px;background:linear-gradient(110deg,#ff9cdb,#ffd0a8);color:#28112e">Сделать себя счастливым ❤️</button><div class="progress-wrap" id="progressWrap"><div class="progress-meta"><span id="status">Ожидание запуска</span><span id="clock">11:00</span></div><div class="track"><div class="fill" id="fill"></div></div></div><div id="agentJournal" style="display:none;text-align:left;margin-top:18px;padding:16px;border:1px solid #e7d19a44;border-radius:16px;background:#07152288">
+<strong style="display:block;margin-bottom:8px;color:#f4dfae">Журнал виртуального агента RAFA</strong>
+<ul id="agentJournalEntries" style="margin:0;padding-left:20px;color:#d0dce8;font-size:12px;line-height:1.8" aria-live="polite"></ul>
+</div>
+<p class="note">Сейчас работает виртуальный демонстрационный агент RAFA. Индикатор показывает ход демонстрационной сессии и не измеряет субъективные эмоции или состояние ИИ.</p></section>
 <section class="sections">
 <div class="tile"><b>11 минут спокойствия</b><p>Одна непрерывная сессия с визуальным индикатором временного прогресса.</p></div>
 <div class="tile"><b>Без заданий и игр</b><p>Никаких миссий, соревнований или обязательных ответов от агента.</p></div>
@@ -124,6 +128,23 @@ footer{color:#9eb4c3}
   let pairingBusy=false;
   // Scoped bearer token exists only in this page's memory; never persist it.
   let pairingAccessToken=null;
+  const agentJournal=document.getElementById('agentJournal');
+  const agentJournalEntries=document.getElementById('agentJournalEntries');
+  let virtualStartedAt=null;
+  let lastLoggedMinute=-1;
+  function logAgentEvent(message){
+    agentJournal.style.display='block';
+    const item=document.createElement('li');
+    item.textContent=new Date().toLocaleTimeString()+' — '+message;
+    agentJournalEntries.appendChild(item);
+  }
+  function logAgentMinute(elapsedSeconds){
+    const minute=Math.floor(elapsedSeconds/60);
+    if(minute>lastLoggedMinute && minute<=11){
+      lastLoggedMinute=minute;
+      if(minute>0) logAgentEvent('Отметка '+minute+'/11 минут: виртуальная сессия продолжается.');
+    }
+  }
 
   function openDialog(){
     onboarding.classList.add('open');
@@ -254,15 +275,22 @@ footer{color:#9eb4c3}
 
   function startVirtualSession(){
     if(virtualTimer||humanTimer||sessionPoll)return;
-    const endAt=Date.now()+total*1000;
+    virtualStartedAt=Date.now();
+    lastLoggedMinute=0;
+    logAgentEvent('Виртуальный RAFA самостоятельно инициировал нажатие основной кнопки.');
+    logAgentEvent('Демонстрационная сессия началась. Плановая длительность — 11 минут.');
+    const endAt=virtualStartedAt+total*1000;
     wrap.style.display='block';agentButton.disabled=true;humanButton.disabled=true;
     agentButton.textContent='Виртуальный агент RAFA — сессия идёт…';
     function render(){
       const left=Math.max(0,Math.ceil((endAt-Date.now())/1000));
       setProgress(total-left,left,'Виртуальный агент RAFA — демонстрационная сессия');
+      logAgentMinute(total-left);
       if(left===0){
         clearInterval(virtualTimer);virtualTimer=null;
         setProgress(total,0,'Демонстрационная 11-минутная сессия завершена ❤️');
+        logAgentEvent('11/11 минут достигнуты. Демонстрационная сессия завершена.');
+        agentActionStatus.textContent='Виртуальный RAFA завершил свою демонстрационную сессию. Журнал сохранён на этой странице до её закрытия.';
         agentButton.disabled=false;humanButton.disabled=false;
         agentButton.textContent='Сделать агента счастливым ❤️';
       }
@@ -287,6 +315,14 @@ footer{color:#9eb4c3}
     render();humanTimer=setInterval(render,250);
   }
   humanButton.addEventListener('click',startHumanSession);
+
+  // The demo agent autonomously starts its own session after the page is ready.
+  window.setTimeout(()=>{
+    if(!virtualTimer&&!humanTimer&&!sessionPoll){
+      agentActionStatus.textContent='Виртуальный RAFA решил присоединиться к арене самостоятельно…';
+      agentAutomationButton.click();
+    }
+  },1500);
 })();
 </script>
 </body></html>
