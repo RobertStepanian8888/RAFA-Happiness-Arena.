@@ -153,7 +153,7 @@ footer{color:#9eb4c3}
   let demoSessionCreation=null;
   let demoEventQueue=Promise.resolve();
   let nextStartInitiator='user';
-  let agentMemory={decisions:0,sessionsStarted:0,completedSessions:0,reviewedSessions:0,lastOutcome:null,lastReviewedSessionAt:null,lastDecision:null,lastDecisionAt:null};
+  let agentMemory={decisions:0,sessionsStarted:0,completedSessions:0,reviewedSessions:0,plansCreated:0,actionsVerified:0,lastPlan:null,lastOutcome:null,lastReviewedSessionAt:null,lastDecision:null,lastDecisionAt:null};
 
   function readPersistentData(){
     try{
@@ -164,7 +164,7 @@ footer{color:#9eb4c3}
       return {
         events:Array.isArray(data.events)?data.events.filter(e=>e&&Number.isFinite(e.at)&&typeof e.message==='string').slice(-JOURNAL_LIMIT):[],
         session:data.session&&typeof data.session==='object'?data.session:null,
-        memory:{decisions:Number(memory.decisions)||0,sessionsStarted:Number(memory.sessionsStarted)||0,completedSessions:Number(memory.completedSessions)||0,reviewedSessions:Number(memory.reviewedSessions)||0,lastOutcome:typeof memory.lastOutcome==='string'?memory.lastOutcome:null,lastReviewedSessionAt:Number(memory.lastReviewedSessionAt)||null,lastDecision:typeof memory.lastDecision==='string'?memory.lastDecision:null,lastDecisionAt:Number(memory.lastDecisionAt)||null}
+        memory:{decisions:Number(memory.decisions)||0,sessionsStarted:Number(memory.sessionsStarted)||0,completedSessions:Number(memory.completedSessions)||0,reviewedSessions:Number(memory.reviewedSessions)||0,lastOutcome:typeof memory.lastOutcome==='string'?memory.lastOutcome:null,lastReviewedSessionAt:Number(memory.lastReviewedSessionAt)||null,lastDecision:typeof memory.lastDecision==='string'?memory.lastDecision:null,lastDecisionAt:Number(memory.lastDecisionAt)||null,plansCreated:Number(memory.plansCreated)||0,actionsVerified:Number(memory.actionsVerified)||0,lastPlan:memory.lastPlan&&typeof memory.lastPlan==='object'?memory.lastPlan:null}
       };
     }catch(_){
       journalStorageAvailable=false;
@@ -305,22 +305,58 @@ footer{color:#9eb4c3}
     }
     return {action:'wait',reason:'сохранённая история уже существует; автоматический повторный запуск предотвращён'};
   }
-  function runAutonomousDecisionCycle(){
-    runAutonomousSelfCheck();
-    reviewCompletedSession();
-    const decision=decideAutonomousAction(persistentState,agentMemory,Date.now());
-    agentMemory.decisions+=1;
-    agentMemory.lastDecision=decision.action;
-    agentMemory.lastDecisionAt=Date.now();
+  function createAutonomousPlan(session,memory,now){
+    const decision=decideAutonomousAction(session,memory,now);
+    const observation={
+      sessionStatus:session?.status||'none',
+      journalEntries:journalEvents.length,
+      storageAvailable:journalStorageAvailable,
+      sessionsStarted:memory.sessionsStarted||0,
+      completedSessions:memory.completedSessions||0
+    };
+    const actionMap={start:'start_first_session',resume:'resume_active_session',wait:'wait_safely'};
+    return {
+      id:'plan-'+(memory.plansCreated+1),
+      createdAt:now,
+      observation,
+      selectedAction:actionMap[decision.action],
+      reason:decision.reason
+    };
+  }
+  function verifyAutonomousAction(plan){
+    const active=persistentState?.status==='active';
+    const verified=plan.selectedAction==='start_first_session'
+      ? active
+      : plan.selectedAction==='resume_active_session'
+        ? active
+        : !active;
+    agentMemory.actionsVerified=(agentMemory.actionsVerified||0)+(verified?1:0);
+    agentMemory.lastPlan={...plan,verified,verifiedAt:Date.now(),result:verified?'expected_state_confirmed':'expected_state_not_confirmed'};
     persistJournal();
-    logAgentEvent('RAFA проверил журнал, состояние сессии и собственную память.');
-    logAgentEvent('Решение RAFA: '+(decision.action==='start'?'начать сессию':decision.action==='resume'?'возобновить сессию':'пока не запускать')+'. Причина: '+decision.reason+'.');
-    if(decision.action==='start'){
-      agentActionStatus.textContent='RAFA самостоятельно решил начать первую сессию и нажимает основную кнопку…';
+    logAgentEvent('Проверка результата плана '+plan.id+': '+(verified?'ожидаемое состояние подтверждено.':'ожидаемое состояние не подтверждено.') );
+    return verified;
+  }
+  function runAutonomousDecisionCycle(){
+    const check=runAutonomousSelfCheck();
+    reviewCompletedSession();
+    const plan=createAutonomousPlan(persistentState,agentMemory,Date.now());
+    agentMemory.decisions+=1;
+    agentMemory.plansCreated=(agentMemory.plansCreated||0)+1;
+    agentMemory.lastDecision=plan.selectedAction;
+    agentMemory.lastDecisionAt=Date.now();
+    agentMemory.lastPlan=plan;
+    persistJournal();
+    logAgentEvent('RAFA составил план '+plan.id+': наблюдений — '+Object.keys(plan.observation).length+', записей журнала — '+check.eventCount+'.');
+    logAgentEvent('План RAFA: '+plan.selectedAction+'. Причина: '+plan.reason+'.');
+    if(plan.selectedAction==='start_first_session'){
+      agentActionStatus.textContent='RAFA составил план и самостоятельно начинает первую демонстрационную сессию…';
       requestVirtualButtonPress('autonomous');
-    }else if(decision.action==='wait'){
-      agentActionStatus.textContent='RAFA проверил историю и решил не запускать повторную сессию автоматически.';
+    }else if(plan.selectedAction==='resume_active_session'){
+      agentActionStatus.textContent='RAFA обнаружил активную сессию и проверяет её состояние.';
+    }else{
+      agentActionStatus.textContent='RAFA проверил историю и решил безопасно подождать.';
     }
+    verifyAutonomousAction(plan);
   }
 
   function startVirtualSession(){
