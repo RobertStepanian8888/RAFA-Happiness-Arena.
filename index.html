@@ -315,8 +315,10 @@ footer{color:#9eb4c3}
     }
   });
 
-  function startVirtualSession(resume=false){
+  function startVirtualSession(){
     if(virtualTimer||humanTimer||sessionPoll)return;
+    const resume=startVirtualSession.resumeNext===true;
+    startVirtualSession.resumeNext=false;
     const saved=resume?persistentState:null;
     if(saved&&saved.status==='active'&&Number.isFinite(saved.startedAt)&&Number.isFinite(saved.endsAt)){
       virtualStartedAt=saved.startedAt;
@@ -378,7 +380,8 @@ footer{color:#9eb4c3}
   if(persistentState&&persistentState.status==='active'&&Number.isFinite(persistentState.endsAt)){
     if(persistentState.endsAt>Date.now()){
       agentActionStatus.textContent='Восстанавливаем незавершённую демонстрационную сессию из локального журнала…';
-      startVirtualSession(true);
+      startVirtualSession.resumeNext=true;
+      startVirtualSession();
     }else{
       const endedAt=persistentState.endsAt;
       logAgentEvent('Сессия завершилась, пока страница была закрыта. Время достигло 11/11 минут.');
