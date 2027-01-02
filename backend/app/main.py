@@ -118,7 +118,6 @@ class DemoSession(Base):
 
 class DemoSessionEvent(Base):
     __tablename__ = "demo_session_events"
-    __table_args__ = (UniqueConstraint("session_id", "event_type", "elapsed_seconds", name="uq_demo_event_checkpoint"),)
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     session_id: Mapped[str] = mapped_column(ForeignKey("demo_sessions.id"), index=True)
     event_type: Mapped[str] = mapped_column(String(32))
