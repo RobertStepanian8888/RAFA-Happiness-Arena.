@@ -186,7 +186,7 @@ footer{color:#9eb4c3}
       :message.startsWith('Отметка ')?'minute_completed'
       :(message.includes('11/11 минут достигнуты')||message.includes('Сессия завершилась, пока страница была закрыта'))?'session_completed':null;
     if(remoteEvent){
-      const match=message.match(/^Отметка (\\d+)\\/11/);
+      const match=message.match(/^Отметка (\d+)\/11/);
       const elapsed=remoteEvent==='minute_completed'&&match?Number(match[1])*60:remoteEvent==='session_completed'?660:0;
       queueDemoEvent(remoteEvent,elapsed);
     }
