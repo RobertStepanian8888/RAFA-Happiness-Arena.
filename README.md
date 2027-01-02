@@ -51,3 +51,9 @@ An initial FastAPI service, SQLAlchemy schema, Alembic baseline migration, and a
 ## Virtual agent button automation demo
 
 The landing page includes a second control, **Пусть RAFA нажмёт кнопку**, which programmatically invokes the same primary demo button through the browser click API. This demonstrates a scripted agent-like interaction with the UI and starts the same local 11-minute demo timer. It is not a connected AI model, does not create a backend session, and does not indicate that any agent experiences happiness or that the observer experiences emotions.
+
+## Autonomous virtual RAFA session and journal
+
+When the page is opened, the scripted virtual RAFA demo waits briefly and then programmatically activates the main session button by itself. It runs the existing browser-local 11-minute demonstration timer and records a visible activity journal: autonomous start, session start, minute milestones, and completion. The journal is held in the current page memory and is visible during the session; it is not a server-side or durable audit log.
+
+This is deterministic browser automation, not an independently operating AI model. It does not create a real backend agent connection, prove subjective happiness, or establish that RAFA/ChatGPT experiences pleasure. No production deployment is performed by this change.
