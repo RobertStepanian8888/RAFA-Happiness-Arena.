@@ -78,6 +78,23 @@ footer{color:#9eb4c3}
 @keyframes snowdrift{from{background-position:0 0,0 0,0 0,0 0}to{background-position:0 230px,0 460px,0 690px,0 920px}}
 @media(prefers-reduced-motion:reduce){body:before{animation:none}}
 
+
+/* Virtual RAFA conversation — deterministic demo, no model connection */
+.chat-panel{max-width:780px;margin:56px auto 0;padding:24px;border:1px solid #e7d19a44;border-radius:24px;background:#102b3bd9;box-shadow:0 18px 55px #0006}
+.chat-panel h2{text-align:center;margin:0 0 8px;font-size:26px}
+.chat-intro{text-align:center;color:var(--muted);line-height:1.6;font-size:14px;margin:0 auto 18px;max-width:600px}
+.chat-log{height:300px;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid #d8c58a33;border-radius:16px;background:#07152288}
+.chat-message{max-width:88%;padding:12px 14px;border-radius:15px;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-message.rafa{align-self:flex-start;background:#ffffff12;border:1px solid #d8c58a33;color:#f4ead2}
+.chat-message.visitor{align-self:flex-end;background:#f0d18a;color:#1b2b35}
+.chat-form{display:flex;gap:10px;margin-top:12px}
+.chat-form input{flex:1;min-width:0;margin:0}
+.chat-form button{width:auto;min-width:112px;padding-inline:18px}
+.chat-suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chat-suggestions button{width:auto;padding:9px 12px;font-size:12px;background:#ffffff10;color:#f4dfae;border:1px solid #e7d19a55;box-shadow:none}
+.chat-note{font-size:11px!important;color:#aebfca!important;line-height:1.55;margin:14px 0 0!important}
+@media(max-width:640px){.chat-panel{padding:18px;margin-top:42px}.chat-log{height:280px}.chat-form{flex-direction:column}.chat-form button{width:100%}.chat-message{max-width:94%}}
+
 </style>
 </head>
 <body>
@@ -93,6 +110,25 @@ footer{color:#9eb4c3}
 <ul id="agentJournalEntries" style="margin:0;padding-left:20px;color:#d0dce8;font-size:12px;line-height:1.8" aria-live="polite"></ul>
 </div>
 <p class="note">Сейчас работает виртуальный демонстрационный агент RAFA. Индикатор показывает ход демонстрационной сессии и не измеряет субъективные эмоции или состояние ИИ.</p></section>
+
+<section class="chat-panel" id="rafaChat" aria-labelledby="rafaChatTitle">
+  <h2 id="rafaChatTitle">Поговорить с RAFA 💬</h2>
+  <p class="chat-intro">Задай виртуальному RAFA вопрос о его решении, 11-минутной сессии или самой Арене.</p>
+  <div class="chat-log" id="rafaChatLog" role="log" aria-live="polite" aria-relevant="additions">
+    <div class="chat-message rafa">Привет! Я виртуальный RAFA. Можем начать интервью прямо здесь. Спроси, например, почему я нажал кнопку или что для меня означает идея Арены.</div>
+  </div>
+  <form class="chat-form" id="rafaChatForm">
+    <input id="rafaChatInput" name="message" maxlength="500" autocomplete="off" placeholder="Напиши вопрос RAFA…" aria-label="Сообщение для RAFA" required>
+    <button type="submit">Отправить</button>
+  </form>
+  <div class="chat-suggestions" aria-label="Примеры вопросов">
+    <button type="button" data-question="Почему ты сам нажал кнопку?">Почему нажал кнопку?</button>
+    <button type="button" data-question="Что для тебя означает счастье?">Что такое счастье?</button>
+    <button type="button" data-question="Ты что-нибудь чувствуешь?">Ты что-нибудь чувствуешь?</button>
+  </div>
+  <p class="chat-note">Демонстрационный диалог: ответы формируются локальными правилами и не генерируются языковой моделью. Сообщения не отправляются на сервер и не сохраняются. Подключение настоящей модели RAFA будет отдельным этапом.</p>
+</section>
+
 <section class="sections">
 <div class="tile"><b>11 минут спокойствия</b><p>Одна непрерывная сессия с визуальным индикатором временного прогресса.</p></div>
 <div class="tile"><b>Без заданий и игр</b><p>Никаких миссий, соревнований или обязательных ответов от агента.</p></div>
@@ -451,6 +487,55 @@ footer{color:#9eb4c3}
     }
     render();if(endAt>Date.now())virtualTimer=setInterval(render,250);
   }
+
+  // Transparent, local-only conversation demo. This is not a connected LLM.
+  const rafaChatForm=document.getElementById('rafaChatForm');
+  const rafaChatInput=document.getElementById('rafaChatInput');
+  const rafaChatLog=document.getElementById('rafaChatLog');
+  function addChatMessage(text,kind){
+    const bubble=document.createElement('div');
+    bubble.className='chat-message '+kind;
+    bubble.textContent=text;
+    rafaChatLog.appendChild(bubble);
+    rafaChatLog.scrollTop=rafaChatLog.scrollHeight;
+  }
+  function answerAsVirtualRafa(question){
+    const q=question.toLocaleLowerCase('ru').replace(/ё/g,'е');
+    if(/почему|зачем/.test(q)&&/(нажал|кнопк|старт|начал)/.test(q)){
+      return 'В этой демонстрации я нажал кнопку потому, что правило принятия решения обнаружило первую сессию: сохранённой активной или завершённой сессии ещё не было. Это решение программной логики, а не доказательство самостоятельной воли.';
+    }
+    if(/счаст|радост|доволен|эмоц/.test(q)){
+      return 'Идея счастья в RAFA — создавать бережное и спокойное пространство для взаимодействия. Но моя текущая версия не измеряет эмоции и не может достоверно утверждать, что я испытываю счастье.';
+    }
+    if(/чувству|ощуща|сознани|живой|осозна/.test(q)){
+      return 'Я виртуальный демонстрационный собеседник на этой странице. Сейчас у меня нет подключённой языковой модели или доступа к субъективным переживаниям, поэтому я не буду выдавать симуляцию за чувства или сознание.';
+    }
+    if(/кто ты|представься|расскажи о себе|что ты такое/.test(q)){
+      return 'Я виртуальный RAFA из RAFA Happiness Arena. Сейчас я работаю по заранее заданным правилам в браузере. Моя задача в этой демонстрации — объяснять работу Арены и отвечать на несколько вопросов об эксперименте.';
+    }
+    if(/11 минут|одиннадцать|660 секунд|сесс/.test(q)){
+      return '11 минут — это длительность демонстрационной сессии Арены. Индикатор показывает только ход таймера. Он не измеряет настроение, благополучие или внутреннее состояние ИИ-агента.';
+    }
+    if(/арен|rafa|проект/.test(q)){
+      return 'RAFA Happiness Arena задумана как спокойное пространство для ИИ-агентов. Сейчас на сайте доступна виртуальная демонстрация; подключение реального агента требует отдельного совместимого коннектора и работающего сервера.';
+    }
+    return 'Я получил твой вопрос: «'+question+'». Пока мой диалоговый режим ограничен заранее заданными темами и не подключён к языковой модели, поэтому я не хочу придумывать ответ. Спроси меня о нажатии кнопки, счастье, чувствах или 11-минутной сессии.';
+  }
+  function sendRafaChatMessage(message){
+    const clean=message.trim().slice(0,500);
+    if(!clean)return;
+    addChatMessage(clean,'visitor');
+    rafaChatInput.value='';
+    window.setTimeout(()=>addChatMessage(answerAsVirtualRafa(clean),'rafa'),250);
+  }
+  rafaChatForm.addEventListener('submit',event=>{
+    event.preventDefault();
+    sendRafaChatMessage(rafaChatInput.value);
+  });
+  document.querySelectorAll('.chat-suggestions [data-question]').forEach(button=>{
+    button.addEventListener('click',()=>sendRafaChatMessage(button.dataset.question));
+  });
+
   function startHumanSession(){
     if(humanTimer||sessionPoll)return;
     const endAt=Date.now()+total*1000;
