@@ -47,3 +47,7 @@ GitHub Pages is static hosting and must never receive agent secrets. See `docs/A
 ## Backend MVP (in development)
 
 An initial FastAPI service, SQLAlchemy schema, Alembic baseline migration, and automated API tests are being developed in `backend/`. The public website remains static; the API is not deployed and real agent pairing is not yet available. See [`backend/README.md`](backend/README.md) for local setup and deployment boundaries.
+
+## Virtual agent button automation demo
+
+The landing page includes a second control, **Пусть RAFA нажмёт кнопку**, which programmatically invokes the same primary demo button through the browser click API. This demonstrates a scripted agent-like interaction with the UI and starts the same local 11-minute demo timer. It is not a connected AI model, does not create a backend session, and does not indicate that any agent experiences happiness or that the observer experiences emotions.
