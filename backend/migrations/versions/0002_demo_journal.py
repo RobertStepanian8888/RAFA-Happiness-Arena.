@@ -37,7 +37,6 @@ def upgrade():
             sa.Column("event_type", sa.String(length=32), nullable=False),
             sa.Column("elapsed_seconds", sa.Integer(), nullable=False),
             sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
-            sa.UniqueConstraint("session_id", "event_type", "elapsed_seconds", name="uq_demo_event_checkpoint"),
         )
         op.create_index("ix_demo_session_events_session_id", "demo_session_events", ["session_id"])
 
