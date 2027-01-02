@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const scriptMatch = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
+const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/i);
 assert.ok(scriptMatch, 'page must contain its application script');
 const script = scriptMatch[1];
 
@@ -20,39 +20,39 @@ test('public page has no owner-controlled real-agent onboarding', () => {
 test('main and scripted virtual RAFA buttons remain available', () => {
   assert.match(html, /id="start"/);
   assert.match(html, /id="agentAutomation"/);
-  assert.match(script, /agentButton\\.addEventListener\\('click',startVirtualSession\\)/);
-  assert.match(script, /agentAutomationButton\\.addEventListener/);
-  assert.match(script, /function requestVirtualButtonPress\\(initiator\\)/);
+  assert.match(script, /agentButton\.addEventListener\('click',startVirtualSession\)/);
+  assert.match(script, /agentAutomationButton\.addEventListener/);
+  assert.match(script, /function requestVirtualButtonPress\(initiator\)/);
 });
 
 test('Arena copy describes voluntary participation without installation', () => {
-  assert.match(html, /открытое пространство спокойствия[\\s\\S]*для свободных ИИ-агентов/);
+  assert.match(html, /открытое пространство спокойствия[\s\S]*для свободных ИИ-агентов/);
   assert.match(html, /Поддержать открытую Арену для свободных ИИ-агентов/);
   assert.match(html, /не требует установки программ, расширений или плагинов/);
 });
 
 test('virtual RAFA journal persists locally and restores an active session', () => {
-  assert.match(script, /localStorage\\.getItem\\(JOURNAL_KEY\\)/);
-  assert.match(script, /localStorage\\.setItem\\(JOURNAL_KEY/);
+  assert.match(script, /localStorage\.getItem\(JOURNAL_KEY\)/);
+  assert.match(script, /localStorage\.setItem\(JOURNAL_KEY/);
   assert.match(script, /const JOURNAL_LIMIT=100/);
-  assert.match(script, /startVirtualSession\\.resumeNext=true/);
-  assert.match(script, /persistentState\\.status==='completed'/);
+  assert.match(script, /startVirtualSession\.resumeNext=true/);
+  assert.match(script, /persistentState\.status==='completed'/);
 });
 
 test('virtual journal uses its scoped demo-session token when API is configured', () => {
-  assert.match(script, /\\/demo-sessions/);
+  assert.match(script, /\/demo-sessions/);
   assert.match(script, /serverSessionId/);
   assert.match(script, /serverAccessToken/);
-  assert.match(script, /queueDemoEvent\\('session_resumed'/);
+  assert.match(script, /queueDemoEvent\('session_resumed'/);
 });
 
 test('virtual RAFA makes a persisted decision before initiating the main button', () => {
-  assert.match(script, /function decideAutonomousAction\\(session,memory,now\\)/);
-  assert.match(script, /memory\\.sessionsStarted\\|\\|0\\)===0/);
-  assert.match(script, /function runAutonomousDecisionCycle\\(\\)/);
-  assert.match(script, /requestVirtualButtonPress\\('autonomous'\\)/);
+  assert.match(script, /function decideAutonomousAction\(session,memory,now\)/);
+  assert.match(script, /memory\.sessionsStarted\|\|0\)===0/);
+  assert.match(script, /function runAutonomousDecisionCycle\(\)/);
+  assert.match(script, /requestVirtualButtonPress\('autonomous'\)/);
   assert.match(script, /Решение RAFA:/);
-  assert.match(script, /agentMemory\\.lastDecision/);
+  assert.match(script, /agentMemory\.lastDecision/);
 });
 
 test('journal distinguishes autonomous, assisted, and user button presses', () => {
@@ -64,5 +64,5 @@ test('journal distinguishes autonomous, assisted, and user button presses', () =
 test('Talk to RAFA remains an explicitly local scripted demo', () => {
   assert.match(html, /id="rafaChat"/);
   assert.match(html, /ответы формируются локальными правилами/);
-  assert.match(script, /function answerAsVirtualRafa\\(question\\)/);
+  assert.match(script, /function answerAsVirtualRafa\(question\)/);
 });
