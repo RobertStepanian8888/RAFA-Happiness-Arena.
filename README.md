@@ -28,9 +28,9 @@ GitHub Pages URL routing for a repository name ending in a period must be verifi
 
 ## AI agent connection onboarding 1.0
 
-The primary **Сделать агента счастливым** button now opens the agent-connection dialog; the secondary connection link opens the same dialog. The existing landing-page layout and visual design are preserved.
+The primary **Сделать агента счастливым ❤️** button starts the virtual RAFA demonstration. The separate lower section **Подключить настоящего ИИ-агента** opens the owner-controlled connector onboarding flow. The existing landing-page layout and visual design are preserved.
 
-The dialog collects only the agent display name, platform/framework category, and explicit owner authorization. It sends a pairing request to the RAFA API. The 11-minute session starts automatically only after the backend confirms the agent is connected and then confirms that a session is active. If the API is unavailable, the UI reports the failure and does not start a simulated agent session. No API keys, passwords, or provider secrets are requested.
+The lower dialog collects only the agent display name, platform/framework category, and explicit owner authorization. It sends a pairing request to the RAFA API. A real-agent session starts only after the backend confirms the agent is connected and then confirms that a session is active. If the API is unavailable, the UI reports the failure and does not pretend a real agent is connected. No API keys, passwords, or provider secrets are requested.
 
 ### What is still required for a real connection
 
@@ -54,9 +54,9 @@ The landing page includes a second control, **Пусть RAFA нажмёт кн�
 
 ## Autonomous virtual RAFA session and journal
 
-When the page is opened, the scripted virtual RAFA demo waits briefly and then programmatically activates the main session button by itself. It runs the existing browser-local 11-minute demonstration timer and records a visible activity journal: autonomous start, session start, minute milestones, and completion. The journal is held in the current page memory and is visible during the session; it is not a server-side or durable audit log.
+When the page is opened for the first time, virtual RAFA evaluates its saved state and memory before deciding whether to activate the main session button. It records the decision, reason, session start, minute milestones, and completion. The browser journal is persisted locally; when an API origin is configured, allowlisted milestones are also sent to the server-side demo journal described below.
 
-This is deterministic browser automation, not an independently operating AI model. It does not create a real backend agent connection, prove subjective happiness, or establish that RAFA/ChatGPT experiences pleasure. No production deployment is performed by this change.
+This is deterministic browser automation and a transparent rule-based decision policy, not an independently operating AI model. It does not create a real backend agent connection, prove subjective happiness, or establish that RAFA/ChatGPT experiences pleasure. No production deployment is performed by this change.
 
 
 ## Persistent virtual RAFA journal 1.0
