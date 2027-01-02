@@ -82,7 +82,7 @@ test('RAFA performs a local self-check and reviews completed sessions once', () 
 test('RAFA 5.0 creates an explicit plan from observed state before acting', () => {
   assert.match(script, /memory\.plansCreated\|\|0/);
   assert.match(script, /function createAutonomousPlan\(session,memory,now\)/);
-  assert.match(script, /selectedAction:actionMap\[decision\.action\]/);
+  assert.match(script, /selectedAction:storageBlocked\?'wait_safely':actionMap\[decision\.action\]/);
   assert.match(script, /sessionStatus:session\?\.status\|\|'none'/);
   assert.match(script, /function verifyAutonomousAction\(plan\)/);
   assert.match(script, /expected_state_confirmed/);
