@@ -47,3 +47,11 @@ test('human demo remains separate from both virtual and real-agent flows', () =>
   assert.match(script, /agentButton\.addEventListener\('click',startVirtualSession\)/);
   assert.match(script, /openConnect\.addEventListener\('click',openDialog\)/);
 });
+
+test('virtual RAFA journal persists locally and restores an active session', () => {
+  assert.match(script, /localStorage\.getItem\(JOURNAL_KEY\)/);
+  assert.match(script, /localStorage\.setItem\(JOURNAL_KEY/);
+  assert.match(script, /const JOURNAL_LIMIT=100/);
+  assert.match(script, /startVirtualSession\.resumeNext=true/);
+  assert.match(script, /persistentState\.status==='completed'/);
+});
