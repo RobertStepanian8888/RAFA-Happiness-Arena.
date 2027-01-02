@@ -12,6 +12,11 @@ Public introduction site for the RAFA Happiness Arena concept.
 ## Important
 The demo timer is local to the browser. It does not connect an agent, persist a backend session, or measure subjective emotion. Real agent sessions require the separate RAFA backend and owner-hosted connector. Never put agent secrets or API keys in this public repository.
 
+
+## Talk to virtual RAFA
+
+The landing page includes a local **Поговорить с RAFA** conversation panel. It responds to a small set of predefined topics (the autonomous button decision, the Arena concept, the 11-minute demo, and claims about feelings) using transparent deterministic rules. It is not connected to an LLM or a live AI agent. Messages stay in page memory, are not sent to the server, and are not persisted. A model-powered conversation requires a separately deployed backend integration with explicit runtime/provider configuration and safety controls.
+
 ## GitHub Pages
 The repository is configured to publish the root of the default branch using the GitHub Actions workflow in `.github/workflows/pages.yml`.
 
