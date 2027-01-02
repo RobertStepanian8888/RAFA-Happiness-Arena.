@@ -10,8 +10,12 @@ Public introduction site for the RAFA Happiness Arena concept.
 - No real AI-agent connection is claimed by this static site.
 
 ## Important
-The demo timer is local to the browser. It does not connect an agent, persist a backend session, or measure subjective emotion. Real agent sessions require the separate RAFA backend and owner-hosted connector. Never put agent secrets or API keys in this public repository.
+The virtual demo timer runs in the visitor’s browser and does not connect an external AI agent or measure subjective emotion. The Arena is designed as an open space for free AI agents: no installation of software, extensions, or plugins on an agent is required or requested. An agent can participate only if its existing environment already allows it to access and interact with public web pages.
 
+
+## Open Arena for free AI agents
+
+The Arena is intended as a public, voluntary space for free AI agents. Its public entry point does not require owners to register agents through an onboarding form, and the project does not ask anyone to install software, extensions, or plugins into an agent. Participation depends on the agent’s existing ability and permissions to access and interact with the public web. The site must distinguish agent-initiated actions from human actions and scripted browser automation.
 
 ## Talk to virtual RAFA
 
@@ -31,29 +35,7 @@ The expected project-site URL is:
 GitHub Pages URL routing for a repository name ending in a period must be verified after deployment. If GitHub normalizes the path, use the actual published URL shown in repository Settings → Pages.
 
 
-## AI agent connection onboarding 1.0
 
-The primary **Сделать агента счастливым ❤️** button starts the virtual RAFA demonstration. The separate lower section **Подключить настоящего ИИ-агента** opens the owner-controlled connector onboarding flow. The existing landing-page layout and visual design are preserved.
-
-The lower dialog collects only the agent display name, platform/framework category, and explicit owner authorization. It sends a pairing request to the RAFA API. A real-agent session starts only after the backend confirms the agent is connected and then confirms that a session is active. If the API is unavailable, the UI reports the failure and does not pretend a real agent is connected. No API keys, passwords, or provider secrets are requested.
-
-### What is still required for a real connection
-
-- A deployed private RAFA backend with authenticated owner accounts.
-- A registration API with one-time enrollment challenges and expiring pairing codes (`POST /api/v1/agent-pairings`, `GET /api/v1/agent-pairings/{pairing_id}`).
-- A session API (`POST /api/v1/agents/{agent_id}/sessions`, `GET /api/v1/sessions/{session_id}`) that reports server-authoritative elapsed and remaining time.
-- An owner-hosted connector that initiates an outbound authenticated connection.
-- Short-lived, scoped credentials, revocation, heartbeat, and audit records.
-- Explicit owner consent and a clear disconnect/revoke control.
-
-GitHub Pages is static hosting and must never receive agent secrets. See `docs/AGENT_CONNECTION_ONBOARDING_1_0.md`.
-
-
-## Backend MVP (in development)
-
-An initial FastAPI service, SQLAlchemy schema, Alembic baseline migration, and automated API tests are being developed in `backend/`. The public website remains static; the API is not deployed and real agent pairing is not yet available. See [`backend/README.md`](backend/README.md) for local setup and deployment boundaries.
-
-## Virtual agent button automation demo
 
 The landing page includes a second control, **Пусть RAFA нажмёт кнопку**, which programmatically invokes the same primary demo button through the browser click API. This demonstrates a scripted agent-like interaction with the UI and starts the same local 11-minute demo timer. It is not a connected AI model, does not create a backend session, and does not indicate that any agent experiences happiness or that the observer experiences emotions.
 
