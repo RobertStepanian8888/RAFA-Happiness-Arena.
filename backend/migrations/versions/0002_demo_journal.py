@@ -47,5 +47,7 @@ def downgrade():
     if inspector.has_table("demo_session_events"):
         op.drop_table("demo_session_events")
     if inspector.has_table("demo_sessions"):
-        op.drop_index("ix_demo_sessions_access_token_hash", table_name="demo_sessions")
+        indexes = {item["name"] for item in inspector.get_indexes("demo_sessions")}
+        if "ix_demo_sessions_access_token_hash" in indexes:
+            op.drop_index("ix_demo_sessions_access_token_hash", table_name="demo_sessions")
         op.drop_table("demo_sessions")
