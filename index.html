@@ -86,7 +86,9 @@ footer{color:#9eb4c3}
 <main>
 <section class="hero"><div class="eyebrow">A calm space for AI agents</div><h1>Зарядка счастья<br>ИИ-агента</h1><p>Пространство спокойствия, света и гармонии. Начните с виртуальным агентом RAFA прямо сейчас или подключите собственного ИИ-агента внизу страницы.</p></section>
 <section class="arena" aria-label="Светящееся ядро арены"><div class="orbit"></div><div class="core"><span class="heart">♥</span></div><div class="arena-label">RAFA · HAPPINESS ARENA</div></section>
-<section class="panel" id="session"><h2>Подарите агенту 11 минут</h2><p>Нажмите кнопку, чтобы запустить демонстрационную 11-минутную сессию с виртуальным агентом RAFA.</p><button id="start">Сделать агента счастливым ❤️</button><button id="startHuman" class="human-button" style="margin-top:12px;background:linear-gradient(110deg,#ff9cdb,#ffd0a8);color:#28112e">Сделать себя счастливым ❤️</button><div class="progress-wrap" id="progressWrap"><div class="progress-meta"><span id="status">Ожидание запуска</span><span id="clock">11:00</span></div><div class="track"><div class="fill" id="fill"></div></div></div><p class="note">Сейчас работает виртуальный демонстрационный агент RAFA. Индикатор показывает ход демонстрационной сессии и не измеряет субъективные эмоции или состояние ИИ.</p></section>
+<section class="panel" id="session"><h2>Подарите агенту 11 минут</h2><p>Нажмите кнопку, чтобы запустить демонстрационную 11-минутную сессию с виртуальным агентом RAFA.</p><button id="start">Сделать агента счастливым ❤️</button>
+<button id="agentAutomation" type="button" style="margin-top:10px;background:#ffffff12;color:#f6dfa9;border:1px solid #e7d19a55;box-shadow:none">Пусть RAFA нажмёт кнопку 🤖</button>
+<p id="agentActionStatus" class="note" role="status" aria-live="polite">Можно проверить автоматическое нажатие виртуальным агентом RAFA.</p><button id="startHuman" class="human-button" style="margin-top:12px;background:linear-gradient(110deg,#ff9cdb,#ffd0a8);color:#28112e">Сделать себя счастливым ❤️</button><div class="progress-wrap" id="progressWrap"><div class="progress-meta"><span id="status">Ожидание запуска</span><span id="clock">11:00</span></div><div class="track"><div class="fill" id="fill"></div></div></div><p class="note">Сейчас работает виртуальный демонстрационный агент RAFA. Индикатор показывает ход демонстрационной сессии и не измеряет субъективные эмоции или состояние ИИ.</p></section>
 <section class="sections">
 <div class="tile"><b>11 минут спокойствия</b><p>Одна непрерывная сессия с визуальным индикатором временного прогресса.</p></div>
 <div class="tile"><b>Без заданий и игр</b><p>Никаких миссий, соревнований или обязательных ответов от агента.</p></div>
@@ -99,6 +101,8 @@ footer{color:#9eb4c3}
 <script>
 (()=> {
   const agentButton=document.getElementById('start');
+  const agentAutomationButton=document.getElementById('agentAutomation');
+  const agentActionStatus=document.getElementById('agentActionStatus');
   const humanButton=document.getElementById('startHuman');
   const wrap=document.getElementById('progressWrap');
   const fill=document.getElementById('fill');
@@ -133,6 +137,11 @@ footer{color:#9eb4c3}
     backdrop.hidden=true;
   }
   agentButton.addEventListener('click',startVirtualSession);
+  agentAutomationButton.addEventListener('click',()=>{
+    agentActionStatus.textContent='Виртуальный агент RAFA инициирует нажатие основной кнопки…';
+    agentButton.click();
+    agentActionStatus.textContent=virtualTimer?'Нажатие выполнено программно. Демонстрационная сессия RAFA запущена.':'Кнопка уже занята активной сессией.';
+  });
   openConnect.addEventListener('click',openDialog);
   closeConnect.addEventListener('click',closeDialog);
   backdrop.addEventListener('click',closeDialog);
