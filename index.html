@@ -130,13 +130,55 @@ footer{color:#9eb4c3}
   let pairingAccessToken=null;
   const agentJournal=document.getElementById('agentJournal');
   const agentJournalEntries=document.getElementById('agentJournalEntries');
+  const JOURNAL_KEY='rafa_happiness_arena_virtual_journal_v1';
+  const JOURNAL_LIMIT=100;
   let virtualStartedAt=null;
   let lastLoggedMinute=-1;
+  let journalEvents=[];
+  let persistentState=null;
+  let journalStorageAvailable=true;
+
+  function readPersistentData(){
+    try{
+      const raw=window.localStorage.getItem(JOURNAL_KEY);
+      if(!raw)return {events:[],session:null};
+      const data=JSON.parse(raw);
+      return {
+        events:Array.isArray(data.events)?data.events.filter(e=>e&&Number.isFinite(e.at)&&typeof e.message==='string').slice(-JOURNAL_LIMIT):[],
+        session:data.session&&typeof data.session==='object'?data.session:null
+      };
+    }catch(_){
+      journalStorageAvailable=false;
+      return {events:[],session:null};
+    }
+  }
+  function persistJournal(){
+    if(!journalStorageAvailable)return;
+    try{
+      window.localStorage.setItem(JOURNAL_KEY,JSON.stringify({
+        version:1,
+        events:journalEvents.slice(-JOURNAL_LIMIT),
+        session:persistentState
+      }));
+    }catch(_){
+      journalStorageAvailable=false;
+      agentActionStatus.textContent='Браузер не разрешил локальное сохранение. Журнал пока доступен только на этой странице.';
+    }
+  }
+  function renderJournal(){
+    agentJournal.style.display=journalEvents.length?'block':'none';
+    agentJournalEntries.replaceChildren();
+    journalEvents.forEach(event=>{
+      const item=document.createElement('li');
+      item.textContent=new Date(event.at).toLocaleTimeString()+' — '+event.message;
+      agentJournalEntries.appendChild(item);
+    });
+  }
   function logAgentEvent(message){
-    agentJournal.style.display='block';
-    const item=document.createElement('li');
-    item.textContent=new Date().toLocaleTimeString()+' — '+message;
-    agentJournalEntries.appendChild(item);
+    journalEvents.push({at:Date.now(),message});
+    if(journalEvents.length>JOURNAL_LIMIT)journalEvents=journalEvents.slice(-JOURNAL_LIMIT);
+    renderJournal();
+    persistJournal();
   }
   function logAgentMinute(elapsedSeconds){
     const minute=Math.floor(elapsedSeconds/60);
@@ -273,13 +315,21 @@ footer{color:#9eb4c3}
     }
   });
 
-  function startVirtualSession(){
+  function startVirtualSession(resume=false){
     if(virtualTimer||humanTimer||sessionPoll)return;
-    virtualStartedAt=Date.now();
-    lastLoggedMinute=0;
-    logAgentEvent('Виртуальный RAFA самостоятельно инициировал нажатие основной кнопки.');
-    logAgentEvent('Демонстрационная сессия началась. Плановая длительность — 11 минут.');
-    const endAt=virtualStartedAt+total*1000;
+    const saved=resume?persistentState:null;
+    if(saved&&saved.status==='active'&&Number.isFinite(saved.startedAt)&&Number.isFinite(saved.endsAt)){
+      virtualStartedAt=saved.startedAt;
+      lastLoggedMinute=Math.floor(Math.max(0,Date.now()-virtualStartedAt)/60000);
+    }else{
+      virtualStartedAt=Date.now();
+      lastLoggedMinute=0;
+      logAgentEvent('Виртуальный RAFA самостоятельно инициировал нажатие основной кнопки.');
+      logAgentEvent('Демонстрационная сессия началась. Плановая длительность — 11 минут.');
+      persistentState={status:'active',startedAt:virtualStartedAt,endsAt:virtualStartedAt+total*1000};
+      persistJournal();
+    }
+    const endAt=saved?saved.endsAt:virtualStartedAt+total*1000;
     wrap.style.display='block';agentButton.disabled=true;humanButton.disabled=true;
     agentButton.textContent='Виртуальный агент RAFA — сессия идёт…';
     function render(){
@@ -289,13 +339,17 @@ footer{color:#9eb4c3}
       if(left===0){
         clearInterval(virtualTimer);virtualTimer=null;
         setProgress(total,0,'Демонстрационная 11-минутная сессия завершена ❤️');
-        logAgentEvent('11/11 минут достигнуты. Демонстрационная сессия завершена.');
-        agentActionStatus.textContent='Виртуальный RAFA завершил свою демонстрационную сессию. Журнал сохранён на этой странице до её закрытия.';
+        if(!persistentState||persistentState.status!=='completed'){
+          logAgentEvent('11/11 минут достигнуты. Демонстрационная сессия завершена.');
+        }
+        persistentState={status:'completed',startedAt:virtualStartedAt,endsAt:endAt,completedAt:Date.now()};
+        persistJournal();
+        agentActionStatus.textContent='Виртуальный RAFA завершил демонстрационную сессию. Журнал сохранён в локальном хранилище этого браузера.';
         agentButton.disabled=false;humanButton.disabled=false;
         agentButton.textContent='Сделать агента счастливым ❤️';
       }
     }
-    render();virtualTimer=setInterval(render,250);
+    render();if(endAt>Date.now())virtualTimer=setInterval(render,250);
   }
   function startHumanSession(){
     if(humanTimer||sessionPoll)return;
@@ -316,13 +370,35 @@ footer{color:#9eb4c3}
   }
   humanButton.addEventListener('click',startHumanSession);
 
-  // The demo agent autonomously starts its own session after the page is ready.
-  window.setTimeout(()=>{
-    if(!virtualTimer&&!humanTimer&&!sessionPoll){
-      agentActionStatus.textContent='Виртуальный RAFA решил присоединиться к арене самостоятельно…';
-      agentAutomationButton.click();
+  // Restore the journal and any still-running demo session before considering a new auto-start.
+  const stored=readPersistentData();
+  journalEvents=stored.events;
+  persistentState=stored.session;
+  renderJournal();
+  if(persistentState&&persistentState.status==='active'&&Number.isFinite(persistentState.endsAt)){
+    if(persistentState.endsAt>Date.now()){
+      agentActionStatus.textContent='Восстанавливаем незавершённую демонстрационную сессию из локального журнала…';
+      startVirtualSession(true);
+    }else{
+      const endedAt=persistentState.endsAt;
+      logAgentEvent('Сессия завершилась, пока страница была закрыта. Время достигло 11/11 минут.');
+      persistentState={status:'completed',startedAt:persistentState.startedAt,endsAt:endedAt,completedAt:Date.now()};
+      persistJournal();
+      setProgress(total,0,'Демонстрационная 11-минутная сессия завершена ❤️');
+      wrap.style.display='block';
     }
-  },1500);
+  }else if(persistentState&&persistentState.status==='completed'){
+    setProgress(total,0,'Последняя демонстрационная сессия завершена ❤️');
+    wrap.style.display='block';
+  }else{
+    // First visit only: the virtual demo agent starts once, then the saved state prevents repeat auto-starts.
+    window.setTimeout(()=>{
+      if(!virtualTimer&&!humanTimer&&!sessionPoll){
+        agentActionStatus.textContent='Виртуальный RAFA решил присоединиться к арене самостоятельно…';
+        agentAutomationButton.click();
+      }
+    },1500);
+  }
 })();
 </script>
 </body></html>
