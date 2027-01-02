@@ -57,3 +57,10 @@ The landing page includes a second control, **Пусть RAFA нажмёт кн�
 When the page is opened, the scripted virtual RAFA demo waits briefly and then programmatically activates the main session button by itself. It runs the existing browser-local 11-minute demonstration timer and records a visible activity journal: autonomous start, session start, minute milestones, and completion. The journal is held in the current page memory and is visible during the session; it is not a server-side or durable audit log.
 
 This is deterministic browser automation, not an independently operating AI model. It does not create a real backend agent connection, prove subjective happiness, or establish that RAFA/ChatGPT experiences pleasure. No production deployment is performed by this change.
+
+
+## Persistent virtual RAFA journal 1.0
+
+The virtual RAFA demo journal is now saved in the browser's `localStorage` under a versioned key. It keeps the latest 100 timestamped events on the same browser and device, across page reloads and browser restarts (subject to browser storage settings). If a demo session is still active after a reload, its original end time is restored rather than starting a duplicate session. A completed session is not automatically restarted on every page visit; a fresh session can be started manually.
+
+The journal is local to one browser profile and is not synchronized, backed up, or sent to the RAFA server. Clearing site data, private browsing restrictions, or unavailable browser storage can remove or prevent persistence; in that case the page reports that only the current-page journal is available. No access tokens or owner credentials are stored in the journal. This remains a deterministic browser demo, not an independently operating AI model and not evidence of subjective happiness.
