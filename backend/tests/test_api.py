@@ -17,7 +17,7 @@ from sqlalchemy import delete
 
 from app.main import (
     app, Base, engine, SessionLocal, Pairing, Connector, Nonce,
-    ArenaSession, AuditEvent, RateLimitEvent,
+    ArenaSession, AuditEvent, RateLimitEvent, DemoSession, DemoSessionEvent,
 )
 
 client = TestClient(app)
@@ -29,7 +29,7 @@ def b64(data: bytes) -> str:
 
 def clean_db():
     with SessionLocal() as db:
-        for model in (Nonce, ArenaSession, Connector, AuditEvent, RateLimitEvent, Pairing):
+        for model in (DemoSessionEvent, DemoSession, Nonce, ArenaSession, Connector, AuditEvent, RateLimitEvent, Pairing):
             db.execute(delete(model))
         db.commit()
 
@@ -152,3 +152,70 @@ def test_session_duration_cannot_be_changed():
         json={"duration_seconds": 30, "owner_consent": True},
     )
     assert response.status_code == 400
+
+
+
+def test_virtual_demo_journal_persists_events_and_requires_scoped_token():
+    created = client.post("/api/v1/demo-sessions")
+    assert created.status_code == 201, created.text
+    data = created.json()
+    assert data["duration_seconds"] == 660
+    session_id = data["session_id"]
+    auth = {"Authorization": f"Bearer {data['access_token']}"}
+
+    started = client.post(
+        f"/api/v1/demo-sessions/{session_id}/events",
+        headers=auth,
+        json={"event_type": "agent_started", "elapsed_seconds": 0},
+    )
+    assert started.status_code == 201, started.text
+    minute = client.post(
+        f"/api/v1/demo-sessions/{session_id}/events",
+        headers=auth,
+        json={"event_type": "minute_completed", "elapsed_seconds": 60},
+    )
+    assert minute.status_code == 201, minute.text
+
+    history = client.get(f"/api/v1/demo-sessions/{session_id}", headers=auth)
+    assert history.status_code == 200, history.text
+    assert history.json()["elapsed_seconds"] == 60
+    assert [event["event_type"] for event in history.json()["events"]] == [
+        "session_created", "agent_started", "minute_completed",
+    ]
+
+    forbidden = client.get(
+        f"/api/v1/demo-sessions/{session_id}",
+        headers={"Authorization": "Bearer " + b64(os.urandom(32))},
+    )
+    assert forbidden.status_code == 401
+
+
+def test_virtual_demo_journal_enforces_660_second_completion():
+    created = client.post("/api/v1/demo-sessions")
+    data = created.json()
+    session_id = data["session_id"]
+    auth = {"Authorization": f"Bearer {data['access_token']}"}
+
+    early = client.post(
+        f"/api/v1/demo-sessions/{session_id}/events",
+        headers=auth,
+        json={"event_type": "session_completed", "elapsed_seconds": 659},
+    )
+    assert early.status_code == 400
+
+    completed = client.post(
+        f"/api/v1/demo-sessions/{session_id}/events",
+        headers=auth,
+        json={"event_type": "session_completed", "elapsed_seconds": 660},
+    )
+    assert completed.status_code == 201
+    history = client.get(f"/api/v1/demo-sessions/{session_id}", headers=auth)
+    assert history.json()["status"] == "completed"
+    assert history.json()["elapsed_seconds"] == 660
+
+    after_completion = client.post(
+        f"/api/v1/demo-sessions/{session_id}/events",
+        headers=auth,
+        json={"event_type": "session_resumed", "elapsed_seconds": 660},
+    )
+    assert after_completion.status_code == 409

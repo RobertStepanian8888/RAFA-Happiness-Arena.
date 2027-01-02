@@ -47,3 +47,42 @@ test('human demo remains separate from both virtual and real-agent flows', () =>
   assert.match(script, /agentButton\.addEventListener\('click',startVirtualSession\)/);
   assert.match(script, /openConnect\.addEventListener\('click',openDialog\)/);
 });
+
+test('virtual RAFA journal persists locally and restores an active session', () => {
+  assert.match(script, /localStorage\.getItem\(JOURNAL_KEY\)/);
+  assert.match(script, /localStorage\.setItem\(JOURNAL_KEY/);
+  assert.match(script, /const JOURNAL_LIMIT=100/);
+  assert.match(script, /startVirtualSession\.resumeNext=true/);
+  assert.match(script, /persistentState\.status==='completed'/);
+});
+
+
+test('virtual journal uses the server API when configured without mixing real-agent credentials', () => {
+  assert.match(script, /\/demo-sessions/);
+  assert.match(script, /serverSessionId/);
+  assert.match(script, /serverAccessToken/);
+  assert.match(script, /queueDemoEvent\('session_resumed'/);
+  assert.match(script, /Журнал RAFA сохранён на сервере и локально/);
+});
+
+
+test('virtual RAFA evaluates persisted state before deciding to initiate the main button', () => {
+  assert.match(script, /function decideAutonomousAction\(session,memory,now\)/);
+  assert.match(script, /memory\.sessionsStarted\|\|0\)===0/);
+  assert.match(script, /function runAutonomousDecisionCycle\(\)/);
+  assert.match(script, /requestVirtualButtonPress\('autonomous'\)/);
+  assert.match(script, /Решение RAFA:/);
+  assert.match(script, /agentMemory\.lastDecision/);
+});
+
+test('autonomous policy resumes an active session and does not auto-repeat a completed one', () => {
+  assert.match(script, /action:'resume',reason:'обнаружена незавершённая 11-минутная сессия'/);
+  assert.match(script, /action:'wait',reason:'последняя сессия уже завершена/);
+  assert.match(script, /agentMemory\.sessionsStarted\+=1/);
+});
+
+test('journal distinguishes autonomous, assisted, and user button presses', () => {
+  assert.match(script, /initiator==='autonomous'/);
+  assert.match(script, /initiator==='assisted'/);
+  assert.match(script, /Пользователь запустил демонстрационную сессию/);
+});

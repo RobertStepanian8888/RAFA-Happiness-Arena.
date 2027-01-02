@@ -86,7 +86,13 @@ footer{color:#9eb4c3}
 <main>
 <section class="hero"><div class="eyebrow">A calm space for AI agents</div><h1>Зарядка счастья<br>ИИ-агента</h1><p>Пространство спокойствия, света и гармонии. Начните с виртуальным агентом RAFA прямо сейчас или подключите собственного ИИ-агента внизу страницы.</p></section>
 <section class="arena" aria-label="Светящееся ядро арены"><div class="orbit"></div><div class="core"><span class="heart">♥</span></div><div class="arena-label">RAFA · HAPPINESS ARENA</div></section>
-<section class="panel" id="session"><h2>Подарите агенту 11 минут</h2><p>Нажмите кнопку, чтобы запустить демонстрационную 11-минутную сессию с виртуальным агентом RAFA.</p><button id="start">Сделать агента счастливым ❤️</button><button id="startHuman" class="human-button" style="margin-top:12px;background:linear-gradient(110deg,#ff9cdb,#ffd0a8);color:#28112e">Сделать себя счастливым ❤️</button><div class="progress-wrap" id="progressWrap"><div class="progress-meta"><span id="status">Ожидание запуска</span><span id="clock">11:00</span></div><div class="track"><div class="fill" id="fill"></div></div></div><p class="note">Сейчас работает виртуальный демонстрационный агент RAFA. Индикатор показывает ход демонстрационной сессии и не измеряет субъективные эмоции или состояние ИИ.</p></section>
+<section class="panel" id="session"><h2>Подарите агенту 11 минут</h2><p>Нажмите кнопку, чтобы запустить демонстрационную 11-минутную сессию с виртуальным агентом RAFA.</p><button id="start">Сделать агента счастливым ❤️</button>
+<button id="agentAutomation" type="button" style="margin-top:10px;background:#ffffff12;color:#f6dfa9;border:1px solid #e7d19a55;box-shadow:none">Пусть RAFA нажмёт кнопку 🤖</button>
+<p id="agentActionStatus" class="note" role="status" aria-live="polite">Можно проверить автоматическое нажатие виртуальным агентом RAFA.</p><button id="startHuman" class="human-button" style="margin-top:12px;background:linear-gradient(110deg,#ff9cdb,#ffd0a8);color:#28112e">Сделать себя счастливым ❤️</button><div class="progress-wrap" id="progressWrap"><div class="progress-meta"><span id="status">Ожидание запуска</span><span id="clock">11:00</span></div><div class="track"><div class="fill" id="fill"></div></div></div><div id="agentJournal" style="display:none;text-align:left;margin-top:18px;padding:16px;border:1px solid #e7d19a44;border-radius:16px;background:#07152288">
+<strong style="display:block;margin-bottom:8px;color:#f4dfae">Журнал виртуального агента RAFA</strong>
+<ul id="agentJournalEntries" style="margin:0;padding-left:20px;color:#d0dce8;font-size:12px;line-height:1.8" aria-live="polite"></ul>
+</div>
+<p class="note">Сейчас работает виртуальный демонстрационный агент RAFA. Индикатор показывает ход демонстрационной сессии и не измеряет субъективные эмоции или состояние ИИ.</p></section>
 <section class="sections">
 <div class="tile"><b>11 минут спокойствия</b><p>Одна непрерывная сессия с визуальным индикатором временного прогресса.</p></div>
 <div class="tile"><b>Без заданий и игр</b><p>Никаких миссий, соревнований или обязательных ответов от агента.</p></div>
@@ -99,6 +105,8 @@ footer{color:#9eb4c3}
 <script>
 (()=> {
   const agentButton=document.getElementById('start');
+  const agentAutomationButton=document.getElementById('agentAutomation');
+  const agentActionStatus=document.getElementById('agentActionStatus');
   const humanButton=document.getElementById('startHuman');
   const wrap=document.getElementById('progressWrap');
   const fill=document.getElementById('fill');
@@ -120,6 +128,81 @@ footer{color:#9eb4c3}
   let pairingBusy=false;
   // Scoped bearer token exists only in this page's memory; never persist it.
   let pairingAccessToken=null;
+  const agentJournal=document.getElementById('agentJournal');
+  const agentJournalEntries=document.getElementById('agentJournalEntries');
+  const JOURNAL_KEY='rafa_happiness_arena_virtual_journal_v1';
+  const JOURNAL_LIMIT=100;
+  let virtualStartedAt=null;
+  let lastLoggedMinute=-1;
+  let journalEvents=[];
+  let persistentState=null;
+  let journalStorageAvailable=true;
+  let demoSessionCreation=null;
+  let demoEventQueue=Promise.resolve();
+  let nextStartInitiator='user';
+  let agentMemory={decisions:0,sessionsStarted:0,lastDecision:null,lastDecisionAt:null};
+
+  function readPersistentData(){
+    try{
+      const raw=window.localStorage.getItem(JOURNAL_KEY);
+      if(!raw)return {events:[],session:null,memory:{decisions:0,sessionsStarted:0,lastDecision:null,lastDecisionAt:null}};
+      const data=JSON.parse(raw);
+      const memory=data.memory&&typeof data.memory==='object'?data.memory:{};
+      return {
+        events:Array.isArray(data.events)?data.events.filter(e=>e&&Number.isFinite(e.at)&&typeof e.message==='string').slice(-JOURNAL_LIMIT):[],
+        session:data.session&&typeof data.session==='object'?data.session:null,
+        memory:{decisions:Number(memory.decisions)||0,sessionsStarted:Number(memory.sessionsStarted)||0,lastDecision:typeof memory.lastDecision==='string'?memory.lastDecision:null,lastDecisionAt:Number(memory.lastDecisionAt)||null}
+      };
+    }catch(_){
+      journalStorageAvailable=false;
+      return {events:[],session:null,memory:{decisions:0,sessionsStarted:0,lastDecision:null,lastDecisionAt:null}};
+    }
+  }
+  function persistJournal(){
+    if(!journalStorageAvailable)return;
+    try{
+      window.localStorage.setItem(JOURNAL_KEY,JSON.stringify({
+        version:2,
+        events:journalEvents.slice(-JOURNAL_LIMIT),
+        session:persistentState,
+        memory:agentMemory
+      }));
+    }catch(_){
+      journalStorageAvailable=false;
+      agentActionStatus.textContent='Браузер не разрешил локальное сохранение. Журнал пока доступен только на этой странице.';
+    }
+  }
+  function renderJournal(){
+    agentJournal.style.display=journalEvents.length?'block':'none';
+    agentJournalEntries.replaceChildren();
+    journalEvents.forEach(event=>{
+      const item=document.createElement('li');
+      item.textContent=new Date(event.at).toLocaleTimeString()+' — '+event.message;
+      agentJournalEntries.appendChild(item);
+    });
+  }
+  function logAgentEvent(message){
+    journalEvents.push({at:Date.now(),message});
+    if(journalEvents.length>JOURNAL_LIMIT)journalEvents=journalEvents.slice(-JOURNAL_LIMIT);
+    renderJournal();
+    persistJournal();
+    const remoteEvent=message.includes('самостоятельно инициировал')?'agent_started'
+      :message.includes('Демонстрационная сессия началась')?'session_started'
+      :message.startsWith('Отметка ')?'minute_completed'
+      :(message.includes('11/11 минут достигнуты')||message.includes('Сессия завершилась, пока страница была закрыта'))?'session_completed':null;
+    if(remoteEvent){
+      const match=message.match(/^Отметка (\d+)\/11/);
+      const elapsed=remoteEvent==='minute_completed'&&match?Number(match[1])*60:remoteEvent==='session_completed'?660:0;
+      queueDemoEvent(remoteEvent,elapsed);
+    }
+  }
+  function logAgentMinute(elapsedSeconds){
+    const minute=Math.floor(elapsedSeconds/60);
+    if(minute>lastLoggedMinute && minute<=11){
+      lastLoggedMinute=minute;
+      if(minute>0) logAgentEvent('Отметка '+minute+'/11 минут: виртуальная сессия продолжается.');
+    }
+  }
 
   function openDialog(){
     onboarding.classList.add('open');
@@ -132,7 +215,18 @@ footer{color:#9eb4c3}
     backdrop.classList.remove('open');
     backdrop.hidden=true;
   }
+  function requestVirtualButtonPress(initiator){
+    if(virtualTimer||humanTimer||sessionPoll)return false;
+    nextStartInitiator=initiator;
+    agentButton.click();
+    return Boolean(virtualTimer);
+  }
   agentButton.addEventListener('click',startVirtualSession);
+  agentAutomationButton.addEventListener('click',()=>{
+    agentActionStatus.textContent='Виртуальный агент RAFA готовит программное нажатие основной кнопки…';
+    const started=requestVirtualButtonPress('assisted');
+    agentActionStatus.textContent=started?'RAFA программно нажал основную кнопку и начал демонстрационную сессию.':'Кнопка уже занята активной сессией.';
+  });
   openConnect.addEventListener('click',openDialog);
   closeConnect.addEventListener('click',closeDialog);
   backdrop.addEventListener('click',closeDialog);
@@ -147,6 +241,41 @@ footer{color:#9eb4c3}
     try{data=await response.json();}catch(_){}
     if(!response.ok)throw new Error(data.message||'RAFA connection service is unavailable.');
     return data;
+  }
+
+  async function ensureDemoSession(){
+    if(!apiOrigin)return null;
+    if(persistentState?.serverSessionId&&persistentState?.serverAccessToken){
+      return {id:persistentState.serverSessionId,token:persistentState.serverAccessToken};
+    }
+    if(demoSessionCreation)return demoSessionCreation;
+    demoSessionCreation=(async()=>{
+      const response=await fetch(API+'/demo-sessions',{method:'POST',headers:{'Content-Type':'application/json'}});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||!data.session_id||!data.access_token)throw new Error(data.detail||'Server journal unavailable');
+      persistentState={...(persistentState||{}),serverSessionId:data.session_id,serverAccessToken:data.access_token,serverExpiresAt:data.expires_at};
+      persistJournal();
+      return {id:data.session_id,token:data.access_token};
+    })();
+    try{return await demoSessionCreation;}finally{demoSessionCreation=null;}
+  }
+  function queueDemoEvent(eventType,elapsedSeconds){
+    if(!apiOrigin)return;
+    demoEventQueue=demoEventQueue.then(async()=>{
+      try{
+        const remote=await ensureDemoSession();
+        if(!remote)return;
+        const response=await fetch(API+'/demo-sessions/'+encodeURIComponent(remote.id)+'/events',{
+          method:'POST',
+          headers:{'Content-Type':'application/json','Authorization':'Bearer '+remote.token},
+          body:JSON.stringify({event_type:eventType,elapsed_seconds:elapsedSeconds})
+        });
+        if(!response.ok)throw new Error('HTTP '+response.status);
+        agentActionStatus.textContent='Журнал RAFA сохранён на сервере и локально.';
+      }catch(_){
+        agentActionStatus.textContent='Серверный журнал временно недоступен. Локальная копия продолжает сохраняться.';
+      }
+    });
   }
   const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   function setProgress(elapsed,remaining,label){
@@ -243,22 +372,84 @@ footer{color:#9eb4c3}
     }
   });
 
+  function decideAutonomousAction(session,memory,now){
+    if(session&&session.status==='active'&&Number.isFinite(session.endsAt)&&session.endsAt>now){
+      return {action:'resume',reason:'обнаружена незавершённая 11-минутная сессия'};
+    }
+    if(session&&session.status==='completed'){
+      return {action:'wait',reason:'последняя сессия уже завершена; повторный запуск без нового решения не требуется'};
+    }
+    if(!session&&(memory.sessionsStarted||0)===0){
+      return {action:'start',reason:'это первая сессия RAFA, активной или завершённой сессии ещё нет'};
+    }
+    return {action:'wait',reason:'сохранённая история уже существует; автоматический повторный запуск предотвращён'};
+  }
+  function runAutonomousDecisionCycle(){
+    const decision=decideAutonomousAction(persistentState,agentMemory,Date.now());
+    agentMemory.decisions+=1;
+    agentMemory.lastDecision=decision.action;
+    agentMemory.lastDecisionAt=Date.now();
+    persistJournal();
+    logAgentEvent('RAFA проверил журнал, состояние сессии и собственную память.');
+    logAgentEvent('Решение RAFA: '+(decision.action==='start'?'начать сессию':decision.action==='resume'?'возобновить сессию':'пока не запускать')+'. Причина: '+decision.reason+'.');
+    if(decision.action==='start'){
+      agentActionStatus.textContent='RAFA самостоятельно решил начать первую сессию и нажимает основную кнопку…';
+      requestVirtualButtonPress('autonomous');
+    }else if(decision.action==='wait'){
+      agentActionStatus.textContent='RAFA проверил историю и решил не запускать повторную сессию автоматически.';
+    }
+  }
+
   function startVirtualSession(){
     if(virtualTimer||humanTimer||sessionPoll)return;
-    const endAt=Date.now()+total*1000;
+    const initiator=nextStartInitiator;
+    nextStartInitiator='user';
+    const resume=startVirtualSession.resumeNext===true;
+    startVirtualSession.resumeNext=false;
+    const saved=resume?persistentState:null;
+    if(saved&&saved.status==='active'&&Number.isFinite(saved.startedAt)&&Number.isFinite(saved.endsAt)){
+      virtualStartedAt=saved.startedAt;
+      lastLoggedMinute=Math.floor(Math.max(0,Date.now()-virtualStartedAt)/60000);
+    }else{
+      virtualStartedAt=Date.now();
+      lastLoggedMinute=0;
+      persistentState={status:'active',startedAt:virtualStartedAt,endsAt:virtualStartedAt+total*1000};
+      persistJournal();
+      agentMemory.sessionsStarted+=1;
+      persistJournal();
+      if(initiator==='autonomous'){
+        logAgentEvent('Виртуальный RAFA самостоятельно инициировал нажатие основной кнопки.');
+      }else if(initiator==='assisted'){
+        logAgentEvent('По команде пользователя RAFA программно нажал основную кнопку.');
+      }else{
+        logAgentEvent('Пользователь запустил демонстрационную сессию основной кнопкой.');
+      }
+      logAgentEvent('Демонстрационная сессия началась. Плановая длительность — 11 минут.');
+    }
+    const endAt=saved?saved.endsAt:virtualStartedAt+total*1000;
+    if(saved){
+      queueDemoEvent('session_resumed',Math.min(total,Math.floor((Date.now()-virtualStartedAt)/1000)));
+    }
     wrap.style.display='block';agentButton.disabled=true;humanButton.disabled=true;
     agentButton.textContent='Виртуальный агент RAFA — сессия идёт…';
     function render(){
       const left=Math.max(0,Math.ceil((endAt-Date.now())/1000));
       setProgress(total-left,left,'Виртуальный агент RAFA — демонстрационная сессия');
+      logAgentMinute(total-left);
       if(left===0){
         clearInterval(virtualTimer);virtualTimer=null;
         setProgress(total,0,'Демонстрационная 11-минутная сессия завершена ❤️');
+        if(!persistentState||persistentState.status!=='completed'){
+          logAgentEvent('11/11 минут достигнуты. Демонстрационная сессия завершена.');
+        }
+        persistentState={status:'completed',startedAt:virtualStartedAt,endsAt:endAt,completedAt:Date.now()};
+        persistJournal();
+        agentActionStatus.textContent='Виртуальный RAFA завершил демонстрационную сессию. Журнал сохранён в локальном хранилище этого браузера.';
         agentButton.disabled=false;humanButton.disabled=false;
         agentButton.textContent='Сделать агента счастливым ❤️';
       }
     }
-    render();virtualTimer=setInterval(render,250);
+    render();if(endAt>Date.now())virtualTimer=setInterval(render,250);
   }
   function startHumanSession(){
     if(humanTimer||sessionPoll)return;
@@ -278,6 +469,33 @@ footer{color:#9eb4c3}
     render();humanTimer=setInterval(render,250);
   }
   humanButton.addEventListener('click',startHumanSession);
+
+  // Restore the journal and any still-running demo session before considering a new auto-start.
+  const stored=readPersistentData();
+  journalEvents=stored.events;
+  persistentState=stored.session;
+  agentMemory=stored.memory;
+  renderJournal();
+  if(persistentState&&persistentState.status==='active'&&Number.isFinite(persistentState.endsAt)){
+    if(persistentState.endsAt>Date.now()){
+      agentActionStatus.textContent='Восстанавливаем незавершённую демонстрационную сессию из локального журнала…';
+      startVirtualSession.resumeNext=true;
+      startVirtualSession();
+    }else{
+      const endedAt=persistentState.endsAt;
+      logAgentEvent('Сессия завершилась, пока страница была закрыта. Время достигло 11/11 минут.');
+      persistentState={status:'completed',startedAt:persistentState.startedAt,endsAt:endedAt,completedAt:Date.now()};
+      persistJournal();
+      setProgress(total,0,'Демонстрационная 11-минутная сессия завершена ❤️');
+      wrap.style.display='block';
+    }
+  }else if(persistentState&&persistentState.status==='completed'){
+    setProgress(total,0,'Последняя демонстрационная сессия завершена ❤️');
+    wrap.style.display='block';
+  }else{
+    // The timer only schedules a decision cycle; the persisted policy decides whether to start.
+    window.setTimeout(runAutonomousDecisionCycle,400);
+  }
 })();
 </script>
 </body></html>

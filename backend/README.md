@@ -66,3 +66,12 @@ Set `DATABASE_URL`, `CORS_ORIGINS`, and `RAFA_AUTO_CREATE_SCHEMA=false` in the d
 ## Current limitations
 
 This is an initial API MVP, not a production deployment. Before public real-agent use, complete independent security review, production rate-limit coordination, database migration review, connector packaging/signing, retention/deletion policy, monitoring, and end-to-end testing against a deployed service. No subjective happiness or emotion is measured or asserted.
+
+
+## Persistent virtual demo journal API
+
+The public virtual-agent demo can create a server-side journal with `POST /api/v1/demo-sessions`. The API returns a random, session-scoped capability token once; only its SHA-256 digest is stored server-side. The browser stores that limited token with the matching demo session ID so it can append allowlisted events and retrieve that session's history. Tokens expire after 30 days. The token grants access only to that virtual demo session; it does not authorize real-agent pairing, connector access, or owner actions.
+
+Supported journal events are structured milestones only (agent start, session start/resume, minute checkpoint, interruption, completion). Prompts, model outputs, chat transcripts, credentials, and arbitrary user text are not accepted. The API enforces a 660-second completion boundary and rate limits event writes. The local browser journal remains available as a fallback if the server is not configured or temporarily unreachable.
+
+**Cross-device limitation:** this MVP does not yet include owner accounts or a history portal. Server records persist centrally, but another device needs the matching session ID and its scoped capability token. Do not share that token publicly. A future owner identity/portal stage is required for convenient authenticated cross-device browsing and recovery. The demo endpoint is not deployed merely by merging code; configure and deploy the API separately.
