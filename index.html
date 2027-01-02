@@ -139,15 +139,19 @@ footer{color:#9eb4c3}
   let journalStorageAvailable=true;
   let demoSessionCreation=null;
   let demoEventQueue=Promise.resolve();
+  let nextStartInitiator='user';
+  let agentMemory={decisions:0,sessionsStarted:0,lastDecision:null,lastDecisionAt:null};
 
   function readPersistentData(){
     try{
       const raw=window.localStorage.getItem(JOURNAL_KEY);
       if(!raw)return {events:[],session:null};
       const data=JSON.parse(raw);
+      const memory=data.memory&&typeof data.memory==='object'?data.memory:{};
       return {
         events:Array.isArray(data.events)?data.events.filter(e=>e&&Number.isFinite(e.at)&&typeof e.message==='string').slice(-JOURNAL_LIMIT):[],
-        session:data.session&&typeof data.session==='object'?data.session:null
+        session:data.session&&typeof data.session==='object'?data.session:null,
+        memory:{decisions:Number(memory.decisions)||0,sessionsStarted:Number(memory.sessionsStarted)||0,lastDecision:typeof memory.lastDecision==='string'?memory.lastDecision:null,lastDecisionAt:Number(memory.lastDecisionAt)||null}
       };
     }catch(_){
       journalStorageAvailable=false;
@@ -158,9 +162,10 @@ footer{color:#9eb4c3}
     if(!journalStorageAvailable)return;
     try{
       window.localStorage.setItem(JOURNAL_KEY,JSON.stringify({
-        version:1,
+        version:2,
         events:journalEvents.slice(-JOURNAL_LIMIT),
-        session:persistentState
+        session:persistentState,
+        memory:agentMemory
       }));
     }catch(_){
       journalStorageAvailable=false;
@@ -210,11 +215,17 @@ footer{color:#9eb4c3}
     backdrop.classList.remove('open');
     backdrop.hidden=true;
   }
+  function requestVirtualButtonPress(initiator){
+    if(virtualTimer||humanTimer||sessionPoll)return false;
+    nextStartInitiator=initiator;
+    agentButton.click();
+    return Boolean(virtualTimer);
+  }
   agentButton.addEventListener('click',startVirtualSession);
   agentAutomationButton.addEventListener('click',()=>{
-    agentActionStatus.textContent='Виртуальный агент RAFA инициирует нажатие основной кнопки…';
-    agentButton.click();
-    agentActionStatus.textContent=virtualTimer?'Нажатие выполнено программно. Демонстрационная сессия RAFA запущена.':'Кнопка уже занята активной сессией.';
+    agentActionStatus.textContent='Виртуальный агент RAFA готовит программное нажатие основной кнопки…';
+    const started=requestVirtualButtonPress('assisted');
+    agentActionStatus.textContent=started?'RAFA программно нажал основную кнопку и начал демонстрационную сессию.':'Кнопка уже занята активной сессией.';
   });
   openConnect.addEventListener('click',openDialog);
   closeConnect.addEventListener('click',closeDialog);
@@ -361,8 +372,38 @@ footer{color:#9eb4c3}
     }
   });
 
+  function decideAutonomousAction(session,memory,now){
+    if(session&&session.status==='active'&&Number.isFinite(session.endsAt)&&session.endsAt>now){
+      return {action:'resume',reason:'обнаружена незавершённая 11-минутная сессия'};
+    }
+    if(session&&session.status==='completed'){
+      return {action:'wait',reason:'последняя сессия уже завершена; повторный запуск без нового решения не требуется'};
+    }
+    if(!session&&(memory.sessionsStarted||0)===0){
+      return {action:'start',reason:'это первая сессия RAFA, активной или завершённой сессии ещё нет'};
+    }
+    return {action:'wait',reason:'сохранённая история уже существует; автоматический повторный запуск предотвращён'};
+  }
+  function runAutonomousDecisionCycle(){
+    const decision=decideAutonomousAction(persistentState,agentMemory,Date.now());
+    agentMemory.decisions+=1;
+    agentMemory.lastDecision=decision.action;
+    agentMemory.lastDecisionAt=Date.now();
+    persistJournal();
+    logAgentEvent('RAFA проверил журнал, состояние сессии и собственную память.');
+    logAgentEvent('Решение RAFA: '+(decision.action==='start'?'начать сессию':decision.action==='resume'?'возобновить сессию':'пока не запускать')+'. Причина: '+decision.reason+'.');
+    if(decision.action==='start'){
+      agentActionStatus.textContent='RAFA самостоятельно решил начать первую сессию и нажимает основную кнопку…';
+      requestVirtualButtonPress('autonomous');
+    }else if(decision.action==='wait'){
+      agentActionStatus.textContent='RAFA проверил историю и решил не запускать повторную сессию автоматически.';
+    }
+  }
+
   function startVirtualSession(){
     if(virtualTimer||humanTimer||sessionPoll)return;
+    const initiator=nextStartInitiator;
+    nextStartInitiator='user';
     const resume=startVirtualSession.resumeNext===true;
     startVirtualSession.resumeNext=false;
     const saved=resume?persistentState:null;
@@ -374,7 +415,15 @@ footer{color:#9eb4c3}
       lastLoggedMinute=0;
       persistentState={status:'active',startedAt:virtualStartedAt,endsAt:virtualStartedAt+total*1000};
       persistJournal();
-      logAgentEvent('Виртуальный RAFA самостоятельно инициировал нажатие основной кнопки.');
+      agentMemory.sessionsStarted+=1;
+      persistJournal();
+      if(initiator==='autonomous'){
+        logAgentEvent('Виртуальный RAFA самостоятельно инициировал нажатие основной кнопки.');
+      }else if(initiator==='assisted'){
+        logAgentEvent('По команде пользователя RAFA программно нажал основную кнопку.');
+      }else{
+        logAgentEvent('Пользователь запустил демонстрационную сессию основной кнопкой.');
+      }
       logAgentEvent('Демонстрационная сессия началась. Плановая длительность — 11 минут.');
     }
     const endAt=saved?saved.endsAt:virtualStartedAt+total*1000;
@@ -425,6 +474,7 @@ footer{color:#9eb4c3}
   const stored=readPersistentData();
   journalEvents=stored.events;
   persistentState=stored.session;
+  agentMemory=stored.memory;
   renderJournal();
   if(persistentState&&persistentState.status==='active'&&Number.isFinite(persistentState.endsAt)){
     if(persistentState.endsAt>Date.now()){
@@ -443,13 +493,8 @@ footer{color:#9eb4c3}
     setProgress(total,0,'Последняя демонстрационная сессия завершена ❤️');
     wrap.style.display='block';
   }else{
-    // First visit only: the virtual demo agent starts once, then the saved state prevents repeat auto-starts.
-    window.setTimeout(()=>{
-      if(!virtualTimer&&!humanTimer&&!sessionPoll){
-        agentActionStatus.textContent='Виртуальный RAFA решил присоединиться к арене самостоятельно…';
-        agentAutomationButton.click();
-      }
-    },1500);
+    // The timer only schedules a decision cycle; the persisted policy decides whether to start.
+    window.setTimeout(runAutonomousDecisionCycle,400);
   }
 })();
 </script>
