@@ -232,6 +232,7 @@ footer{color:#9eb4c3}
   });
 
 
+  async function ensureDemoSession(){
     if(!apiOrigin)return null;
     if(persistentState?.serverSessionId&&persistentState?.serverAccessToken){
       return {id:persistentState.serverSessionId,token:persistentState.serverAccessToken};
@@ -274,6 +275,7 @@ footer{color:#9eb4c3}
     status.textContent=label;
   }
 
+  function decideAutonomousAction(session,memory,now){
     if(session&&session.status==='active'&&Number.isFinite(session.endsAt)&&session.endsAt>now){
       return {action:'resume',reason:'обнаружена незавершённая 11-минутная сессия'};
     }
