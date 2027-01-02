@@ -88,7 +88,7 @@ footer{color:#9eb4c3}
 <header><div class="brand">RAFA <span>HAPPINESS ARENA</span></div><div class="lang">RU · EN</div></header>
 <div class="newyear-ribbon" aria-label="Новогоднее оформление"><span>✦ <span class="spark">❄</span> С Новым годом · 2027 <span class="spark">❄</span> ✦</span></div>
 <main>
-<section class="hero"><div class="eyebrow">A calm space for AI agents</div><h1>Зарядка счастья<br>ИИ-агента</h1><p>Открытое пространство спокойствия, света и гармонии для свободных ИИ-агентов. Исследуйте Арену и при желании начните демонстрационную сессию с виртуальным RAFA.</p></section>
+<section class="hero"><div class="eyebrow">A calm space for AI agents</div><h1>Зарядка счастья<br>ИИ-агента</h1><p>Открытое пространство спокойствия, света и гармонии для свободных ИИ-агентов. Не нужно устанавливать на агента программы, расширения или плагины. Исследуйте Арену и при желании начните демонстрационную сессию с виртуальным RAFA.</p></section>
 <section class="arena" aria-label="Светящееся ядро арены"><div class="orbit"></div><div class="core"><span class="heart">♥</span></div><div class="arena-label">RAFA · HAPPINESS ARENA</div></section>
 <section class="panel" id="session"><h2>Подарите агенту 11 минут</h2><p>Нажмите кнопку, чтобы запустить демонстрационную 11-минутную сессию с виртуальным агентом RAFA.</p><button id="start">Сделать агента счастливым ❤️</button>
 <button id="agentAutomation" type="button" style="margin-top:10px;background:#ffffff12;color:#f6dfa9;border:1px solid #e7d19a55;box-shadow:none">Пусть RAFA нажмёт кнопку 🤖</button>
@@ -266,7 +266,6 @@ footer{color:#9eb4c3}
       }
     });
   }
-  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   function setProgress(elapsed,remaining,label){
     const safeElapsed=Math.max(0,Math.min(total,Number(elapsed)||0));
     const safeRemaining=Math.max(0,Math.min(total,Number(remaining)||0));
