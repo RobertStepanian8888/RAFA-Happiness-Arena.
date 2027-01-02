@@ -145,7 +145,7 @@ footer{color:#9eb4c3}
   function readPersistentData(){
     try{
       const raw=window.localStorage.getItem(JOURNAL_KEY);
-      if(!raw)return {events:[],session:null};
+      if(!raw)return {events:[],session:null,memory:{decisions:0,sessionsStarted:0,lastDecision:null,lastDecisionAt:null}};
       const data=JSON.parse(raw);
       const memory=data.memory&&typeof data.memory==='object'?data.memory:{};
       return {
@@ -155,7 +155,7 @@ footer{color:#9eb4c3}
       };
     }catch(_){
       journalStorageAvailable=false;
-      return {events:[],session:null};
+      return {events:[],session:null,memory:{decisions:0,sessionsStarted:0,lastDecision:null,lastDecisionAt:null}};
     }
   }
   function persistJournal(){
