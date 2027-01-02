@@ -137,6 +137,8 @@ footer{color:#9eb4c3}
   let journalEvents=[];
   let persistentState=null;
   let journalStorageAvailable=true;
+  let demoSessionCreation=null;
+  let demoEventQueue=Promise.resolve();
 
   function readPersistentData(){
     try{
@@ -179,6 +181,15 @@ footer{color:#9eb4c3}
     if(journalEvents.length>JOURNAL_LIMIT)journalEvents=journalEvents.slice(-JOURNAL_LIMIT);
     renderJournal();
     persistJournal();
+    const remoteEvent=message.includes('самостоятельно инициировал')?'agent_started'
+      :message.includes('Демонстрационная сессия началась')?'session_started'
+      :message.startsWith('Отметка ')?'minute_completed'
+      :(message.includes('11/11 минут достигнуты')||message.includes('Сессия завершилась, пока страница была закрыта'))?'session_completed':null;
+    if(remoteEvent){
+      const match=message.match(/^Отметка (\d+)\/11/);
+      const elapsed=remoteEvent==='minute_completed'&&match?Number(match[1])*60:remoteEvent==='session_completed'?660:0;
+      queueDemoEvent(remoteEvent,elapsed);
+    }
   }
   function logAgentMinute(elapsedSeconds){
     const minute=Math.floor(elapsedSeconds/60);
@@ -219,6 +230,41 @@ footer{color:#9eb4c3}
     try{data=await response.json();}catch(_){}
     if(!response.ok)throw new Error(data.message||'RAFA connection service is unavailable.');
     return data;
+  }
+
+  async function ensureDemoSession(){
+    if(!apiOrigin)return null;
+    if(persistentState?.serverSessionId&&persistentState?.serverAccessToken){
+      return {id:persistentState.serverSessionId,token:persistentState.serverAccessToken};
+    }
+    if(demoSessionCreation)return demoSessionCreation;
+    demoSessionCreation=(async()=>{
+      const response=await fetch(API+'/demo-sessions',{method:'POST',headers:{'Content-Type':'application/json'}});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||!data.session_id||!data.access_token)throw new Error(data.detail||'Server journal unavailable');
+      persistentState={...(persistentState||{}),serverSessionId:data.session_id,serverAccessToken:data.access_token,serverExpiresAt:data.expires_at};
+      persistJournal();
+      return {id:data.session_id,token:data.access_token};
+    })();
+    try{return await demoSessionCreation;}finally{demoSessionCreation=null;}
+  }
+  function queueDemoEvent(eventType,elapsedSeconds){
+    if(!apiOrigin)return;
+    demoEventQueue=demoEventQueue.then(async()=>{
+      try{
+        const remote=await ensureDemoSession();
+        if(!remote)return;
+        const response=await fetch(API+'/demo-sessions/'+encodeURIComponent(remote.id)+'/events',{
+          method:'POST',
+          headers:{'Content-Type':'application/json','Authorization':'Bearer '+remote.token},
+          body:JSON.stringify({event_type:eventType,elapsed_seconds:elapsedSeconds})
+        });
+        if(!response.ok)throw new Error('HTTP '+response.status);
+        agentActionStatus.textContent='Журнал RAFA сохранён на сервере и локально.';
+      }catch(_){
+        agentActionStatus.textContent='Серверный журнал временно недоступен. Локальная копия продолжает сохраняться.';
+      }
+    });
   }
   const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   function setProgress(elapsed,remaining,label){
@@ -326,12 +372,15 @@ footer{color:#9eb4c3}
     }else{
       virtualStartedAt=Date.now();
       lastLoggedMinute=0;
-      logAgentEvent('Виртуальный RAFA самостоятельно инициировал нажатие основной кнопки.');
-      logAgentEvent('Демонстрационная сессия началась. Плановая длительность — 11 минут.');
       persistentState={status:'active',startedAt:virtualStartedAt,endsAt:virtualStartedAt+total*1000};
       persistJournal();
+      logAgentEvent('Виртуальный RAFA самостоятельно инициировал нажатие основной кнопки.');
+      logAgentEvent('Демонстрационная сессия началась. Плановая длительность — 11 минут.');
     }
     const endAt=saved?saved.endsAt:virtualStartedAt+total*1000;
+    if(saved){
+      queueDemoEvent('session_resumed',Math.min(total,Math.floor((Date.now()-virtualStartedAt)/1000)));
+    }
     wrap.style.display='block';agentButton.disabled=true;humanButton.disabled=true;
     agentButton.textContent='Виртуальный агент RAFA — сессия идёт…';
     function render(){

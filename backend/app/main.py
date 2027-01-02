@@ -8,7 +8,7 @@ import os
 import secrets
 import time
 from datetime import datetime, timedelta, timezone
-from typing import Generator
+from typing import Generator, Literal
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
@@ -102,6 +102,27 @@ class AuditEvent(Base):
     agent_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     detail: Mapped[str] = mapped_column(String(200), default="")
+
+
+class DemoSession(Base):
+    __tablename__ = "demo_sessions"
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    access_token_hash: Mapped[str] = mapped_column(String(64), index=True)
+    status: Mapped[str] = mapped_column(String(20), default="active")
+    duration_seconds: Mapped[int] = mapped_column(Integer, default=SESSION_SECONDS)
+    elapsed_seconds: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class DemoSessionEvent(Base):
+    __tablename__ = "demo_session_events"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    session_id: Mapped[str] = mapped_column(ForeignKey("demo_sessions.id"), index=True)
+    event_type: Mapped[str] = mapped_column(String(32))
+    elapsed_seconds: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 if os.getenv('RAFA_AUTO_CREATE_SCHEMA', 'true').lower() == 'true':
@@ -234,10 +255,107 @@ class SessionCreate(BaseModel):
 class HeartbeatRequest(BaseModel):
     state: str = Field(default="online", pattern="^(online|emergency_stop)$")
 
+class DemoEventCreate(BaseModel):
+    event_type: Literal["agent_started", "session_started", "minute_completed", "session_completed", "session_resumed", "session_interrupted"]
+    elapsed_seconds: int = Field(default=0, ge=0, le=SESSION_SECONDS)
+
+
+def demo_session_for_token(session_id: str, authorization: str | None, db: Session) -> DemoSession:
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(401, "Demo session token required")
+    token = authorization[7:].strip()
+    if len(token) < 32:
+        raise HTTPException(401, "Invalid demo session token")
+    record = db.get(DemoSession, session_id)
+    if not record or not hmac.compare_digest(record.access_token_hash, digest(token)):
+        raise HTTPException(401, "Invalid demo session token")
+    if aware(record.expires_at) <= utcnow():
+        raise HTTPException(401, "Demo session token expired")
+    return record
+
 
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "rafa-arena-api"}
+
+@app.post("/api/v1/demo-sessions", status_code=status.HTTP_201_CREATED)
+def create_demo_session(request: Request, db: Session = Depends(db_session)):
+    enforce_rate_limit(db, digest("demo-create:" + (request.client.host if request.client else "unknown")), 10, 60)
+    now = utcnow()
+    access_token = encode_urlsafe(secrets.token_bytes(32))
+    record = DemoSession(
+        id=new_id(), access_token_hash=digest(access_token), status="active",
+        duration_seconds=SESSION_SECONDS, elapsed_seconds=0,
+        created_at=now, expires_at=now + timedelta(days=30),
+    )
+    db.add(record)
+    db.add(DemoSessionEvent(session_id=record.id, event_type="session_created", elapsed_seconds=0, created_at=now))
+    db.commit()
+    return {
+        "session_id": record.id, "status": record.status,
+        "duration_seconds": record.duration_seconds,
+        "access_token": access_token, "expires_at": aware(record.expires_at).isoformat(),
+    }
+
+
+@app.post("/api/v1/demo-sessions/{session_id}/events", status_code=status.HTTP_201_CREATED)
+def append_demo_event(
+    session_id: str,
+    payload: DemoEventCreate,
+    authorization: str | None = Header(default=None),
+    db: Session = Depends(db_session),
+):
+    record = demo_session_for_token(session_id, authorization, db)
+    enforce_rate_limit(db, digest("demo-event:" + session_id), 120, 60)
+    if record.status == "completed":
+        raise HTTPException(409, "Demo session is already completed")
+    if payload.event_type == "minute_completed":
+        if payload.elapsed_seconds < 60 or payload.elapsed_seconds % 60 != 0:
+            raise HTTPException(400, "Minute checkpoints must be exact 60-second intervals")
+        if payload.elapsed_seconds <= record.elapsed_seconds:
+            raise HTTPException(409, "Checkpoint already recorded")
+    elif payload.event_type == "session_completed":
+        if payload.elapsed_seconds != SESSION_SECONDS:
+            raise HTTPException(400, "A completed demo session must reach 660 seconds")
+        record.elapsed_seconds = SESSION_SECONDS
+        record.status = "completed"
+        record.completed_at = utcnow()
+    elif payload.event_type in {"session_started", "agent_started"} and payload.elapsed_seconds != 0:
+        raise HTTPException(400, "Start events must have zero elapsed seconds")
+    else:
+        record.elapsed_seconds = max(record.elapsed_seconds, payload.elapsed_seconds)
+    if payload.event_type == "minute_completed":
+        record.elapsed_seconds = payload.elapsed_seconds
+    event = DemoSessionEvent(
+        session_id=session_id, event_type=payload.event_type,
+        elapsed_seconds=payload.elapsed_seconds, created_at=utcnow(),
+    )
+    db.add(event)
+    db.commit()
+    return {"status": "recorded", "event_id": event.id, "elapsed_seconds": record.elapsed_seconds}
+
+
+@app.get("/api/v1/demo-sessions/{session_id}")
+def get_demo_session(
+    session_id: str,
+    authorization: str | None = Header(default=None),
+    db: Session = Depends(db_session),
+):
+    record = demo_session_for_token(session_id, authorization, db)
+    events = db.scalars(
+        select(DemoSessionEvent).where(DemoSessionEvent.session_id == session_id).order_by(DemoSessionEvent.id.asc())
+    ).all()
+    return {
+        "session_id": record.id, "status": record.status,
+        "duration_seconds": record.duration_seconds, "elapsed_seconds": record.elapsed_seconds,
+        "created_at": aware(record.created_at).isoformat(),
+        "expires_at": aware(record.expires_at).isoformat(),
+        "events": [
+            {"event_type": event.event_type, "elapsed_seconds": event.elapsed_seconds,
+             "created_at": aware(event.created_at).isoformat()}
+            for event in events
+        ],
+    }
 
 
 @app.post("/api/v1/agent-pairings", status_code=status.HTTP_202_ACCEPTED)

@@ -55,3 +55,12 @@ test('virtual RAFA journal persists locally and restores an active session', () 
   assert.match(script, /startVirtualSession\.resumeNext=true/);
   assert.match(script, /persistentState\.status==='completed'/);
 });
+
+
+test('virtual journal uses the server API when configured without mixing real-agent credentials', () => {
+  assert.match(script, /\/demo-sessions/);
+  assert.match(script, /serverSessionId/);
+  assert.match(script, /serverAccessToken/);
+  assert.match(script, /queueDemoEvent\('session_resumed'/);
+  assert.match(script, /Журнал RAFA сохранён на сервере и локально/);
+});
