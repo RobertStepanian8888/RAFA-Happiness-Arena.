@@ -67,6 +67,7 @@ footer{color:#9eb4c3}
 
 
 /* Virtual RAFA conversation — deterministic demo, no model connection */
+.agent-console{max-width:780px;margin:26px auto 0;padding:22px;border:1px solid #d8c58a44;border-radius:22px;background:#102b3bd9;box-shadow:0 18px 55px #0005}.agent-console h2{margin:0 0 7px;text-align:center;font-size:21px}.agent-console>p{margin:0 0 16px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}.agent-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.agent-metric{padding:13px 10px;border:1px solid #d8c58a33;border-radius:14px;background:#07152288;text-align:center}.agent-metric strong{display:block;color:#f4dfae;font-size:22px}.agent-metric span{display:block;margin-top:4px;color:#c0cfda;font-size:11px}.agent-detail{margin-top:12px;padding:12px;border-radius:12px;background:#ffffff09;color:#d0dce8;font-size:12px;line-height:1.6;overflow-wrap:anywhere}@media(max-width:640px){.agent-metrics{grid-template-columns:repeat(2,1fr)}}
 .chat-panel{max-width:780px;margin:56px auto 0;padding:24px;border:1px solid #e7d19a44;border-radius:24px;background:#102b3bd9;box-shadow:0 18px 55px #0006}
 .chat-panel h2{text-align:center;margin:0 0 8px;font-size:26px}
 .chat-intro{text-align:center;color:var(--muted);line-height:1.6;font-size:14px;margin:0 auto 18px;max-width:600px}
@@ -97,6 +98,8 @@ footer{color:#9eb4c3}
 <ul id="agentJournalEntries" style="margin:0;padding-left:20px;color:#d0dce8;font-size:12px;line-height:1.8" aria-live="polite"></ul>
 </div>
 <p class="note">Сейчас работает виртуальный демонстрационный агент RAFA. Индикатор показывает ход демонстрационной сессии и не измеряет субъективные эмоции или состояние ИИ.</p></section>
+
+<section class="agent-console" id="agentConsole" aria-labelledby="agentConsoleTitle"><h2 id="agentConsoleTitle">Пульт самостоятельности RAFA 🤖</h2><p>Наблюдения, решения и сохранённый опыт виртуального агента. Все показатели относятся к локальной демонстрации в этом браузере.</p><div class="agent-metrics"><div class="agent-metric"><strong id="agentDecisions">0</strong><span>Решений</span></div><div class="agent-metric"><strong id="agentPlans">0</strong><span>Планов</span></div><div class="agent-metric"><strong id="agentVerified">0</strong><span>Проверок успешны</span></div><div class="agent-metric"><strong id="agentReviewed">0</strong><span>Сессий изучено</span></div></div><div class="agent-detail" id="agentLastAction" aria-live="polite">RAFA готов проверить состояние Арены.</div></section>
 
 <section class="chat-panel" id="rafaChat" aria-labelledby="rafaChatTitle">
   <h2 id="rafaChatTitle">Поговорить с RAFA 💬</h2>
@@ -153,7 +156,7 @@ footer{color:#9eb4c3}
   let demoSessionCreation=null;
   let demoEventQueue=Promise.resolve();
   let nextStartInitiator='user';
-  let agentMemory={decisions:0,sessionsStarted:0,completedSessions:0,reviewedSessions:0,plansCreated:0,actionsVerified:0,lastPlan:null,lastOutcome:null,lastReviewedSessionAt:null,lastDecision:null,lastDecisionAt:null};
+  let agentMemory={decisions:0,sessionsStarted:0,completedSessions:0,reviewedSessions:0,plansCreated:0,actionsAttempted:0,actionsVerified:0,actionsFailed:0,lastPlan:null,lastOutcome:null,lastReviewedSessionAt:null,lastDecision:null,lastDecisionAt:null};
 
   function readPersistentData(){
     try{
@@ -164,7 +167,7 @@ footer{color:#9eb4c3}
       return {
         events:Array.isArray(data.events)?data.events.filter(e=>e&&Number.isFinite(e.at)&&typeof e.message==='string').slice(-JOURNAL_LIMIT):[],
         session:data.session&&typeof data.session==='object'?data.session:null,
-        memory:{decisions:Number(memory.decisions)||0,sessionsStarted:Number(memory.sessionsStarted)||0,completedSessions:Number(memory.completedSessions)||0,reviewedSessions:Number(memory.reviewedSessions)||0,lastOutcome:typeof memory.lastOutcome==='string'?memory.lastOutcome:null,lastReviewedSessionAt:Number(memory.lastReviewedSessionAt)||null,lastDecision:typeof memory.lastDecision==='string'?memory.lastDecision:null,lastDecisionAt:Number(memory.lastDecisionAt)||null,plansCreated:Number(memory.plansCreated)||0,actionsVerified:Number(memory.actionsVerified)||0,lastPlan:memory.lastPlan&&typeof memory.lastPlan==='object'?memory.lastPlan:null}
+        memory:{decisions:Number(memory.decisions)||0,sessionsStarted:Number(memory.sessionsStarted)||0,completedSessions:Number(memory.completedSessions)||0,reviewedSessions:Number(memory.reviewedSessions)||0,lastOutcome:typeof memory.lastOutcome==='string'?memory.lastOutcome:null,lastReviewedSessionAt:Number(memory.lastReviewedSessionAt)||null,lastDecision:typeof memory.lastDecision==='string'?memory.lastDecision:null,lastDecisionAt:Number(memory.lastDecisionAt)||null,plansCreated:Number(memory.plansCreated)||0,actionsAttempted:Number(memory.actionsAttempted)||0,actionsVerified:Number(memory.actionsVerified)||0,actionsFailed:Number(memory.actionsFailed)||0,lastPlan:memory.lastPlan&&typeof memory.lastPlan==='object'?memory.lastPlan:null}
       };
     }catch(_){
       journalStorageAvailable=false;
@@ -184,6 +187,19 @@ footer{color:#9eb4c3}
       journalStorageAvailable=false;
       agentActionStatus.textContent='Браузер не разрешил локальное сохранение. Журнал пока доступен только на этой странице.';
     }
+    renderAgentConsole();
+  }
+  function renderAgentConsole(){
+    const decisions=document.getElementById('agentDecisions');
+    if(!decisions)return;
+    document.getElementById('agentDecisions').textContent=String(agentMemory.decisions||0);
+    document.getElementById('agentPlans').textContent=String(agentMemory.plansCreated||0);
+    document.getElementById('agentVerified').textContent=String(agentMemory.actionsVerified||0);
+    document.getElementById('agentReviewed').textContent=String(agentMemory.reviewedSessions||0);
+    const plan=agentMemory.lastPlan;
+    const last=plan?('Последний выбор: '+plan.selectedAction+'. '+plan.reason+'. Проверка: '+(plan.verified===true?'успешна':plan.verified===false?'не пройдена':'ожидается')+'.'):'RAFA ещё не сформировал план в этом браузере.';
+    const storage=journalStorageAvailable?'Локальная память доступна.':'Локальная память недоступна; новые сессии автоматически не запускаются.';
+    document.getElementById('agentLastAction').textContent=last+' '+storage+(agentMemory.lastOutcome?' Последний результат: '+agentMemory.lastOutcome+'.':'');
   }
   function renderJournal(){
     agentJournal.style.display=journalEvents.length?'block':'none';
@@ -315,12 +331,13 @@ footer{color:#9eb4c3}
       completedSessions:memory.completedSessions||0
     };
     const actionMap={start:'start_first_session',resume:'resume_active_session',wait:'wait_safely'};
+    const storageBlocked=!journalStorageAvailable&&decision.action==='start';
     return {
       id:'plan-'+((memory.plansCreated||0)+1),
       createdAt:now,
       observation,
-      selectedAction:actionMap[decision.action],
-      reason:decision.reason
+      selectedAction:storageBlocked?'wait_safely':actionMap[decision.action],
+      reason:storageBlocked?'локальная память недоступна; безопаснее не начинать сессию, которую нельзя надёжно сохранить':decision.reason
     };
   }
   function verifyAutonomousAction(plan){
@@ -330,7 +347,9 @@ footer{color:#9eb4c3}
       : plan.selectedAction==='resume_active_session'
         ? active
         : !active;
-    agentMemory.actionsVerified=(agentMemory.actionsVerified||0)+(verified?1:0);
+    agentMemory.actionsAttempted=(agentMemory.actionsAttempted||0)+1;
+    if(verified)agentMemory.actionsVerified=(agentMemory.actionsVerified||0)+1;
+    else agentMemory.actionsFailed=(agentMemory.actionsFailed||0)+1;
     agentMemory.lastPlan={...plan,verified,verifiedAt:Date.now(),result:verified?'expected_state_confirmed':'expected_state_not_confirmed'};
     persistJournal();
     logAgentEvent('Проверка результата плана '+plan.id+': '+(verified?'ожидаемое состояние подтверждено.':'ожидаемое состояние не подтверждено.') );
@@ -485,6 +504,7 @@ footer{color:#9eb4c3}
   persistentState=stored.session;
   agentMemory=stored.memory;
   renderJournal();
+  renderAgentConsole();
   if(persistentState&&persistentState.status==='active'&&Number.isFinite(persistentState.endsAt)){
     if(persistentState.endsAt>Date.now()){
       agentActionStatus.textContent='Восстанавливаем незавершённую демонстрационную сессию из локального журнала…';
