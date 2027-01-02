@@ -51,7 +51,7 @@ test('virtual RAFA makes a persisted decision before initiating the main button'
   assert.match(script, /memory\.sessionsStarted\|\|0\)===0/);
   assert.match(script, /function runAutonomousDecisionCycle\(\)/);
   assert.match(script, /requestVirtualButtonPress\('autonomous'\)/);
-  assert.match(script, /Решение RAFA:/);
+  assert.match(script, /План RAFA:/);
   assert.match(script, /agentMemory\.lastDecision/);
 });
 
@@ -76,4 +76,24 @@ test('RAFA performs a local self-check and reviews completed sessions once', () 
   assert.match(script, /самостоятельно проанализировал завершённую сессию/);
   assert.match(script, /agentMemory\.completedSessions/);
   assert.match(script, /agentMemory\.lastOutcome/);
+});
+
+
+test('RAFA 5.0 creates an explicit plan from observed state before acting', () => {
+  assert.match(script, /memory\.plansCreated\|\|0/);
+  assert.match(script, /function createAutonomousPlan\(session,memory,now\)/);
+  assert.match(script, /selectedAction:actionMap\[decision\.action\]/);
+  assert.match(script, /sessionStatus:session\?\.status\|\|'none'/);
+  assert.match(script, /function verifyAutonomousAction\(plan\)/);
+  assert.match(script, /expected_state_confirmed/);
+  assert.match(script, /agentMemory\.plansCreated/);
+  assert.match(script, /agentMemory\.actionsVerified/);
+  assert.match(script, /План RAFA:/);
+});
+
+test('RAFA 5.0 keeps planned actions within the existing local allowlist', () => {
+  assert.match(script, /start_first_session/);
+  assert.match(script, /resume_active_session/);
+  assert.match(script, /wait_safely/);
+  assert.doesNotMatch(script, /window\.open\(|XMLHttpRequest/);
 });

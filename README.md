@@ -63,3 +63,10 @@ The automatic delay only schedules the decision cycle; it does not itself decide
 ## RAFA Autonomous Agent 4.0 — self-check and session review
 
 The next autonomy milestone adds two inspectable, local actions to the deterministic virtual agent. On startup/decision, RAFA checks the saved journal, current demo-session state, and local-storage availability, then records the check. When a 11-minute demo session completes (including after a reload when its end time passed), RAFA reviews the recorded start/end timestamps, stores a simple outcome and increments its completed/reviewed counters. A completion is reviewed only once, keyed by its completion timestamp, so page reloads do not duplicate the review. This is rule-based self-monitoring and bookkeeping—not model reasoning, subjective reflection, or evidence of consciousness. Memory remains local to the same browser profile. No external actions, owner onboarding, installation, merge, or deployment are included.
+
+
+## RAFA Autonomous Agent 5.0 — plan, act, verify
+
+The virtual agent now turns its local observations into an explicit, persisted plan before taking an action. Each plan records the observed session status, journal size, storage availability, and basic session counters. The selected action is restricted to three local options: start the first demo session, recognize/resume an active demo session, or wait safely. After the action, RAFA checks whether the expected local session state is present and records the verification result and counters.
+
+This is a deterministic, auditable planning loop—not open-ended reasoning, an independently running AI model, or proof of subjective agency. It cannot browse the web, send messages, install software, access external accounts, or perform financial or other external actions. The plan and verification history remain in the current browser profile. The public free-agent philosophy and no-installation requirement are unchanged.
